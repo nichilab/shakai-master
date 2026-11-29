@@ -173,7 +173,7 @@ textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;color:
 <div id="app">
   <div class="topbar">
     <button class="iconbtn" id="btnHome" aria-label="ホームへ">🏠</button>
-    <h1 id="title">学院1000 社会マスター <span class="note" style="font-size:12px;font-weight:700">v1.3</span></h1>
+    <h1 id="title">学院1000 社会マスター <span class="note" style="font-size:12px;font-weight:700">v1.4</span></h1>
     <div class="spacer"></div>
     <span class="pill num" id="todayPill">きょう 0問</span>
     <button class="iconbtn" id="btnHistory" aria-label="記録">📒</button>
@@ -379,7 +379,12 @@ textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;color:
           <div id="ioBox" hidden style="margin-top:10px"><textarea id="ioText" placeholder="ここに貼りつけ"></textarea><div class="row" style="margin-top:8px"><button class="btn primary" id="btnImportGo">この内容で読みこむ</button></div></div>
           <div id="resetBox" hidden class="confirm" style="margin-top:10px"><span class="note">本当に全部けしますか？（元にもどせません）</span><button class="btn ng" id="btnResetGo">けす</button><button class="btn ghost" id="btnResetNo">やめる</button></div>
         </div>
-        <div class="note" id="verNote">バージョン 1.3（2026-11-29）／ 用語データ: 学院1000（社会）／ 声: Nanami（録音）</div>
+        <div class="card">
+          <h2>動作ログ（うまく動かないときの確認用）</h2>
+          <div class="row"><button class="btn" id="btnLogShow">ログを表示</button><button class="btn" id="btnLogCopy">コピー</button></div>
+          <textarea id="logBox" hidden style="margin-top:10px;min-height:220px" readonly></textarea>
+        </div>
+        <div class="note" id="verNote">バージョン 1.4（2026-11-29）／ 用語データ: 学院1000（社会）／ 声: Nanami（録音）</div>
       </div>
     </section>
   </div>
@@ -563,7 +568,7 @@ async function playClip(key, rate){
     p.src=url; p.playbackRate=rate||1;
     try{ if('preservesPitch' in p) p.preservesPitch=true; }catch(e){}
     const pr=p.play();
-    if(pr&&pr.then) pr.then(()=>{ playerUnlocked=true; const d=isFinite(p.duration)&&p.duration>0 ? p.duration : 12; setTimeout(()=>fin(true), d/(rate||1)*1000+800); }).catch(()=>fin(false));   // play() refused (not unlocked yet): caller falls back to speech synthesis
+    if(pr&&pr.then) pr.then(()=>{ playerUnlocked=true; const d=isFinite(p.duration)&&p.duration>0 ? p.duration : 12; setTimeout(()=>fin(true), d/(rate||1)*1000+800); }).catch(e=>{ dlog('play() rejected', e&&e.name); fin(false); });   // play() refused (not unlocked yet): caller falls back to speech synthesis
     else setTimeout(()=>fin(true), 15000);
   });
 }
@@ -571,35 +576,52 @@ async function playClip(key, rate){
 async function say(text, opts={}){
   let key=opts.key;
   if(!key && opts.kind==='char'){ const idx=await loadAudioIndex(); key = idx && idx.char ? idx.char[text] : null; }
-  if(key && audioOK!==false){ try{ synth && synth.cancel(); }catch(e){} try{ if(await playClip(key, Math.min(1.3,Math.max(0.7,S.settings.rate||1)))) return; }catch(e){} }
+  if(key && audioOK!==false){ try{ synth && synth.cancel(); }catch(e){} const t0=Date.now(); try{ if(await playClip(key, Math.min(1.3,Math.max(0.7,S.settings.rate||1)))){ dlog('clip', key, 'ok', (Date.now()-t0)+'ms'); return; } dlog('clip', key, 'failed → device voice'); }catch(e){ dlog('clip', key, 'exception', e&&e.name); } }
+  else dlog('speak (no clip)', key||opts.kind||'');
   return speak(text, opts);
 }
 
+/* ---------- diagnostic log (settings › 動作ログ) ---------- */
+const LOG=[];
+function dlog(){ const t=new Date(); const s=t.toTimeString().slice(0,8)+'.'+String(t.getMilliseconds()).padStart(3,'0'); LOG.push(s+' '+Array.prototype.join.call(arguments,' ')); if(LOG.length>150) LOG.shift(); const el=document.getElementById('logBox'); if(el && !el.hidden) el.value=LOG.join('\n'); }
+dlog('open', navigator.userAgent.replace(/Mozilla\/5\.0 /,'').slice(0,90));
+
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let recog=null; let listening=false; let voiceBlocked=false; let recogTimer=null;
+let recog=null; let listening=false; let voiceBlocked=false; let recogTimer=null; let micPrimed=false;
 function voiceAvailable(){ return !!SR && !voiceBlocked && S.settings.voice; }
-function startListening(onResult, onFail){
+// Ask for the microphone inside the start tap: iPad shows its permission prompt only for a user gesture, and once the page
+// has had the microphone, later automatic starts of speech recognition are allowed.
+function primeMic(){
+  if(micPrimed || !SR || !S.settings.voice || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+  micPrimed=true; dlog('primeMic');
+  try{ navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{ dlog('primeMic granted'); st.getTracks().forEach(t=>t.stop()); }).catch(e=>{ dlog('primeMic denied', e&&e.name); }); }catch(e){ dlog('primeMic exception'); }
+}
+function startListening(onResult, onFail, viaGesture){
   if(!voiceAvailable()){ onFail('unavailable'); return; }
   stopListening();
   try{
-    recog=new SR(); recog.lang='ja-JP'; recog.interimResults=true; recog.maxAlternatives=5; recog.continuous=false;
-    let finals=[]; let gotAny=false;
-    recog.onresult=e=>{
+    const r=new SR(); recog=r; r.lang='ja-JP'; r.interimResults=true; r.maxAlternatives=5; r.continuous=false;
+    let finals=[]; let gotAny=false; let started=false;
+    r.onstart=()=>{ started=true; dlog('mic started'); };
+    r.onaudiostart=()=>{ started=true; };
+    r.onresult=e=>{
+      started=true;
       let interim='';
       for(let i=e.resultIndex;i<e.results.length;i++){
-        const r=e.results[i];
-        if(r.isFinal){ for(let j=0;j<r.length;j++) finals.push(r[j].transcript); }
-        else interim+=r[0].transcript;
+        const x=e.results[i];
+        if(x.isFinal){ for(let j=0;j<x.length;j++) finals.push(x[j].transcript); }
+        else interim+=x[0].transcript;
       }
       gotAny=true;
       if(interim) setHeard(interim);
-      if(finals.length){ setHeard(finals[0]); const f=finals.slice(); finals=[]; stopListening(); onResult(f); }
+      if(finals.length){ dlog('mic result', finals[0]); setHeard(finals[0]); const f=finals.slice(); finals=[]; stopListening(); onResult(f); }
     };
-    recog.onerror=e=>{ const code=e.error||'error'; listening=false; setMic(false); if(code==='not-allowed'||code==='service-not-allowed'){ voiceBlocked=true; } onFail(code); };
-    recog.onend=()=>{ const was=listening; listening=false; setMic(false); if(was && !gotAny){ onFail('no-speech'); } else if(was){ onFail('ended'); } };
-    recog.start(); listening=true; setMic(true);
-    clearTimeout(recogTimer); recogTimer=setTimeout(()=>{ if(listening){ try{ recog.stop(); }catch(e){} } }, 9000);
-  }catch(e){ listening=false; setMic(false); onFail('error'); }
+    r.onerror=e=>{ const code=e.error||'error'; dlog('mic error', code, viaGesture?'(tap)':'(auto)'); if(recog!==r) return; listening=false; setMic(false); if((code==='not-allowed'||code==='service-not-allowed') && viaGesture){ voiceBlocked=true; } onFail(code); };
+    r.onend=()=>{ if(recog!==r) return; const was=listening; listening=false; setMic(false); dlog('mic end', was?(gotAny?'heard':'silent'):'stopped'); if(was && !gotAny){ onFail('no-speech'); } else if(was){ onFail('ended'); } };
+    r.start(); listening=true; setMic(true); dlog('mic start()', viaGesture?'tap':'auto');
+    clearTimeout(recogTimer); recogTimer=setTimeout(()=>{ if(listening && recog===r){ try{ r.stop(); }catch(e){} } }, 9000);
+    setTimeout(()=>{ if(recog===r && listening && !started){ dlog('mic watchdog: no start within 4s'); stopListening(); onFail('nostart'); } }, 4000);
+  }catch(e){ dlog('mic exception', e&&e.message); listening=false; setMic(false); onFail('error'); }
 }
 function stopListening(){ clearTimeout(recogTimer); if(recog){ const r=recog; recog=null; lastListenStop=Date.now(); try{ r.onresult=null; r.onend=null; r.onerror=null; r.abort(); }catch(e){} } listening=false; setMic(false); }
 
@@ -752,7 +774,8 @@ function startSession(mode){
   let list = mode==='today'?buildToday(): mode==='weak'?buildWeak(): buildRange();
   if(!list.length){ toast('このはんいには 出す問題がありません'); return; }
   Q={queue:list.map(id=>({id,retry:false})), idx:0, ok:0, ng:0, fixed:0, wrongIds:new Set(), sessionWrong:new Set(), combo:0, mode, current:null, judged:null, heardList:[], shown:false, total:list.length};
-  unlockAudio(); preloadFor(list.slice(0,30));
+  dlog('session', mode, 'n='+list.length, 'first='+list[0]);
+  unlockAudio(); primeMic(); preloadFor(list.slice(0,30));
   show('scrQuiz');
   nextQuestion();
 }
@@ -760,7 +783,7 @@ function nextQuestion(){
   if(!Q) return;
   if(Q.idx>=Q.queue.length){ endSession(); return; }
   const cur=Q.queue[Q.idx]; Q.current=cur; Q.judged=null; Q.heardList=[]; Q.shown=false;
-  const it=eff(cur.id);
+  const it=eff(cur.id); dlog('question', it.id, cur.retry?'(retry)':'');
   $('qProgress').textContent=(Q.idx+1)+' / '+Q.queue.length;
   $('qBar').style.width=(Q.idx/Q.queue.length*100)+'%';
   $('qId').textContent='No.'+it.id; $('qCat').textContent=it.cat; $('qRetry').hidden=!cur.retry;
@@ -778,20 +801,29 @@ function nextQuestion(){
 }
 function setMic(on){ $('micIcon').classList.toggle('on',on); if(on) $('listenState').textContent='きいてるよ… こたえを言ってね'; }
 function setHeard(t){ $('heard').textContent='「'+t+'」'; }
-function beginListen(){
+function beginListen(viaGesture){
   if(!Q||Q.judged) return;
   const cur=Q.current;
   stopSpeech();
-  startListening(finals=>{ if(Q&&Q.current===cur&&!Q.judged){ Q.heardList=finals; const r=judgeText(finals, eff(cur.id)); judge(r.ok, 'voice'); } },
+  startListening(finals=>{ if(Q&&Q.current===cur&&!Q.judged){ Q.heardList=finals; const r=judgeText(finals, eff(cur.id)); dlog('judge', r.ok?'ok':'ng', r.how||''); judge(r.ok, 'voice'); } },
     code=>{ if(!Q||Q.current!==cur||Q.judged) return;
+      cur.fails=(cur.fails||0)+1;
+      const again=(msg,ms)=>{ $('listenState').textContent=msg; setTimeout(()=>{ if(Q&&Q.current===cur&&!Q.judged&&!Q.shown) beginListen(); }, ms); };
       if(code==='no-speech'||code==='ended'){
-        if(!cur.relisten){ cur.relisten=true; $('listenState').textContent='もう一回きくね…'; setTimeout(()=>{ if(Q&&Q.current===cur&&!Q.judged&&!Q.shown) beginListen(); }, 300); }
+        if(!cur.relisten){ cur.relisten=true; again('もう一回きくね…',300); }
         else $('listenState').textContent='きこえなかったみたい。🎤を押すか「こたえを見る」で進めてね';
       }
-      else if(code==='not-allowed'||code==='service-not-allowed'||code==='unavailable'){ $('listenState').textContent='この環境ではマイクが使えません。「こたえを見る」で進めてね'; $('btnMic').hidden=true; }
-      else if(code==='aborted'){ /* ignore */ }
-      else { $('listenState').textContent='マイクのエラー（'+code+'）。もう一回ためしてね'; }
-    });
+      else if(code==='not-allowed'||code==='service-not-allowed'){
+        if(voiceBlocked){ $('listenState').textContent='この環境ではマイクが使えません。「こたえを見る」で進めてね'; $('btnMic').hidden=true; }
+        else { $('listenState').textContent='🎤 を一回おして、マイクの使用を「許可」してね'; $('btnMic').hidden=false; }
+      }
+      else if(code==='unavailable'){ $('listenState').textContent='この環境ではマイクが使えません。「こたえを見る」で進めてね'; $('btnMic').hidden=true; }
+      else if(code==='aborted'){ /* we stopped it ourselves */ }
+      else { // audio-capture / network / nostart / error: the iPad sometimes needs a moment after playing sound
+        if(cur.fails<=2) again('マイクをつなぎ直しています…', 700);
+        else $('listenState').textContent='マイクが反応しません（'+code+'）。🎤を押すか「こたえを見る」で進めてね';
+      }
+    }, viaGesture);
 }
 function revealAnswer(){ const it=eff(Q.current.id); $('ansText').textContent=it.a; $('ansKana').textContent=(it.kana||'')+(it.note?'　'+it.note:''); $('answerBox').classList.add('show'); }
 function showForSelfJudge(){ if(!Q||Q.judged) return; Q.shown=true; stopListening(); revealAnswer(); $('ctlListen').hidden=true; $('ctlJudge').hidden=false; $('listenState').textContent='あってた？'; if(S.settings.readA) say('こたえは、'+(eff(Q.current.id).kana||eff(Q.current.id).a),{key:aKey(Q.current.id)}); }
@@ -852,7 +884,7 @@ function flipJudgement(){
   Q.judged=null; $('heard').textContent='';
   judge(!was,'flip');
 }
-function advance(){ if(!Q||!Q.judged) return; stopSpeech(); Q.idx++; nextQuestion(); }
+function advance(){ if(!Q||!Q.judged) return; dlog('advance'); stopSpeech(); Q.idx++; nextQuestion(); }
 function endSession(){
   stopListening(); stopSpeech();
   const d=dayRec();
@@ -916,6 +948,8 @@ $('btnEditReset').onclick=()=>{ if(!editTarget) return; delete S.overrides[editT
 $('btnExport').onclick=()=>{ const j=JSON.stringify(S); $('ioBox').hidden=false; $('ioText').value=j; const done=()=>toast('コピーしました。移し先で貼りつけてください'); if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(j).then(done).catch(()=>{ $('ioText').select(); toast('文字を選んでコピーしてください'); }); } else { $('ioText').select(); toast('文字を選んでコピーしてください'); } };
 $('btnImport').onclick=()=>{ $('ioBox').hidden=false; $('ioText').value=''; $('ioText').focus(); };
 $('btnImportGo').onclick=()=>{ try{ const o=JSON.parse($('ioText').value); if(!o||!o.items) throw 0; S=Object.assign(defaults(),o); S.settings=Object.assign(defaults().settings,o.settings||{}); save(); toast('読みこみました'); renderSettings(); }catch(e){ toast('読みこめませんでした。コピーした文字を そのまま 貼りつけてください'); } };
+$('btnLogShow').onclick=()=>{ const el=$('logBox'); el.hidden=!el.hidden; if(!el.hidden) el.value=LOG.join('\n'); };
+$('btnLogCopy').onclick=()=>{ const t=LOG.join('\n'); const el=$('logBox'); el.hidden=false; el.value=t; if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(()=>toast('ログをコピーしました')).catch(()=>{ el.select(); toast('文字を選んでコピーしてください'); }); } else { el.select(); toast('文字を選んでコピーしてください'); } };
 $('btnResetAll').onclick=()=>{ $('resetBox').hidden=false; };
 $('btnResetNo').onclick=()=>{ $('resetBox').hidden=true; };
 $('btnResetGo').onclick=()=>{ const name=S.settings.name; S=defaults(); S.settings.name=name; save(); $('resetBox').hidden=true; toast('記録をけしました'); renderSettings(); };
@@ -929,7 +963,7 @@ $('modeWeak').onclick=()=>startSession('weak');
 $('modeRange').onclick=()=>{ renderRange(); show('scrRange'); };
 $('startRange').onclick=()=>startSession('range');
 $('btnSpeak').onclick=()=>{ if(!Q) return; stopListening(); say(readable(eff(Q.current.id).q),{key:qKey(Q.current.id)}); };
-$('btnMic').onclick=()=>{ unlockAudio(); beginListen(); };
+$('btnMic').onclick=()=>{ unlockAudio(); beginListen(true); };
 $('btnShow').onclick=showForSelfJudge;
 $('btnOk').onclick=()=>{ snapshotRec(); judge(true,'tap'); };
 $('btnNg').onclick=()=>{ snapshotRec(); judge(false,'tap'); };
