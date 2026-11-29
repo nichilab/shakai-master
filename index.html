@@ -1,0 +1,860 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="社会マスター"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style></head><body><meta charset="utf-8">
+<title>学院1000 社会マスター</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<style>
+/* Layout: one-screen app. A fixed top bar, a scrolling stage in the middle, big thumb-sized controls at the bottom. */
+:root{
+  --bg:#eef4fb; --surface:#ffffff; --surface2:#e3ecf7; --fg:#1d2b3f; --muted:#5d6f88; --line:#cfdbea;
+  --accent:#3568e5; --accent-fg:#ffffff; --pink:#ff6f9c; --pink-soft:#ffe2ec;
+  --ok:#22a06b; --ok-soft:#dbf5e8; --ng:#e5484d; --ng-soft:#ffe3e4; --gold:#f5b400; --gold-soft:#fff3cc;
+  --shadow:0 6px 20px rgba(29,43,63,.10);
+  --font-display:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI",sans-serif;
+  --font-body:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0f1829; --surface:#18233a; --surface2:#22304c; --fg:#eef3fb; --muted:#9fb0c8; --line:#2f3f5d;
+  --accent:#6b94ff; --accent-fg:#0b1222; --pink:#ff7fab; --pink-soft:#3a2234;
+  --ok:#3ecf8e; --ok-soft:#163d2e; --ng:#ff6b70; --ng-soft:#46232a; --gold:#ffc83d; --gold-soft:#3f3417;
+  --shadow:0 6px 20px rgba(0,0,0,.35); color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0f1829; --surface:#18233a; --surface2:#22304c; --fg:#eef3fb; --muted:#9fb0c8; --line:#2f3f5d;
+  --accent:#6b94ff; --accent-fg:#0b1222; --pink:#ff7fab; --pink-soft:#3a2234;
+  --ok:#3ecf8e; --ok-soft:#163d2e; --ng:#ff6b70; --ng-soft:#46232a; --gold:#ffc83d; --gold-soft:#3f3417;
+  --shadow:0 6px 20px rgba(0,0,0,.35); color-scheme:dark }
+
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:17px;line-height:1.5;-webkit-text-size-adjust:100%;overflow:hidden}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance;margin:0}
+.num{font-variant-numeric:tabular-nums}
+
+#app{height:100%;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;gap:10px;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));background:var(--surface);border-bottom:1px solid var(--line)}
+.topbar h1{font-size:18px;font-weight:900;letter-spacing:.02em}
+.topbar .spacer{flex:1}
+.iconbtn{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:20px;background:var(--surface2)}
+.iconbtn:active{transform:scale(.95)}
+.stage{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.screen[hidden]{display:none}
+
+.card{background:var(--surface);border-radius:20px;padding:18px;box-shadow:var(--shadow)}
+.card h2{font-size:17px;color:var(--muted);font-weight:700;margin-bottom:8px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.grow{flex:1;min-width:0}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:var(--surface2);font-size:14px;font-weight:700;color:var(--muted)}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.ng{background:var(--ng-soft);color:var(--ng)}
+.pill.gold{background:var(--gold-soft);color:#8a6400}
+:root[data-theme="dark"] .pill.gold{color:var(--gold)}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .pill.gold{color:var(--gold)} }
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:12px 22px;border-radius:18px;font-family:var(--font-display);font-weight:900;font-size:19px;background:var(--surface2);color:var(--fg);box-shadow:0 3px 0 rgba(0,0,0,.08);transition:transform .08s}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn.primary{background:var(--accent);color:var(--accent-fg)}
+.btn.pink{background:var(--pink);color:#fff}
+.btn.ok{background:var(--ok);color:#fff}
+.btn.ng{background:var(--ng);color:#fff}
+.btn.ghost{background:transparent;box-shadow:none;border:2px solid var(--line)}
+.btn.big{min-height:76px;font-size:24px;flex:1}
+.btn.huge{min-height:96px;font-size:34px;flex:1;border-radius:26px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.btn .sub{font-size:13px;font-weight:700;opacity:.85;font-family:var(--font-body)}
+
+/* home */
+.hero{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:center}
+@media (max-width:520px){.hero{grid-template-columns:110px 1fr}}
+.bubble{position:relative;background:var(--pink-soft);border-radius:20px;padding:14px 18px;font-size:18px;font-weight:700;line-height:1.55}
+.bubble:before{content:"";position:absolute;left:-12px;top:28px;border:8px solid transparent;border-right-color:var(--pink-soft);border-left:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.stat{background:var(--surface2);border-radius:16px;padding:12px 14px}
+.stat .v{font-family:var(--font-display);font-size:30px;font-weight:900;line-height:1.1}
+.stat .l{font-size:13px;color:var(--muted);font-weight:700}
+.bar{height:14px;border-radius:999px;background:var(--surface2);overflow:hidden;position:relative}
+.bar > i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--accent),#7fb0ff);transition:width .6s}
+.bar > i.gold{background:linear-gradient(90deg,var(--gold),#ffd966)}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.modes .btn{flex-direction:column;min-height:92px;gap:2px}
+.modes .btn .sub{opacity:.9}
+
+/* quiz */
+.qhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.qcount{font-family:var(--font-display);font-weight:900;font-size:16px;color:var(--muted)}
+.qcard{background:var(--surface);border-radius:24px;padding:26px 24px;box-shadow:var(--shadow);min-height:200px;display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden}
+.qnum{font-size:14px;font-weight:800;color:var(--muted);display:flex;align-items:center;gap:8px}
+.qtext{font-family:var(--font-display);font-weight:700;font-size:clamp(22px,3.4vw,32px);line-height:1.55;margin:0}
+.retry-tag{background:var(--gold-soft);color:#8a6400;border-radius:8px;padding:2px 8px;font-size:12px}
+.listen{display:flex;align-items:center;gap:10px;min-height:48px;font-weight:700;color:var(--muted)}
+.mic{width:46px;height:46px;border-radius:50%;background:var(--surface2);display:grid;place-items:center;font-size:22px;position:relative}
+.mic.on{background:var(--pink-soft)}
+.mic.on:after{content:"";position:absolute;inset:-6px;border-radius:50%;border:3px solid var(--pink);animation:pulse 1.1s ease-out infinite}
+@keyframes pulse{0%{transform:scale(.8);opacity:1}100%{transform:scale(1.25);opacity:0}}
+.heard{font-family:var(--font-display);font-size:20px;font-weight:700;color:var(--fg)}
+.answer{display:none;align-items:baseline;gap:12px;flex-wrap:wrap;padding:14px 18px;border-radius:16px;background:var(--surface2)}
+.answer.show{display:flex}
+.answer .a{font-family:var(--font-display);font-size:clamp(28px,4.5vw,42px);font-weight:900}
+.answer .k{font-size:16px;color:var(--muted);font-weight:700}
+.controls{display:flex;gap:12px;flex-wrap:wrap}
+.charrow{display:flex;align-items:center;gap:12px}
+.charrow .bubble{flex:1;min-width:0;font-size:17px;padding:10px 14px}
+.charrow .bubble:before{top:20px}
+.combo{font-family:var(--font-display);font-weight:900;color:var(--pink);font-size:18px}
+
+/* result flash */
+.flash{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:50;opacity:0;transition:opacity .15s}
+.flash.show{opacity:1}
+.flash .mark{font-family:var(--font-display);font-weight:900;font-size:min(46vw,300px);line-height:1;text-shadow:0 10px 30px rgba(0,0,0,.15);transform:scale(.6);transition:transform .25s cubic-bezier(.2,1.6,.4,1)}
+.flash.show .mark{transform:scale(1)}
+.flash .mark.ok{color:var(--ok)}
+.flash .mark.ng{color:var(--ng)}
+@media (prefers-reduced-motion:reduce){.flash .mark,.bar>i,.btn{transition:none}.mic.on:after{animation:none}}
+canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:40;width:100%;height:100%}
+
+/* character svg */
+.chara{width:100%;height:auto;max-width:150px;display:block;margin:0 auto}
+.chara .mouth-smile,.chara .mouth-o,.chara .mouth-line,.chara .eye-open,.chara .eye-happy,.chara .blush,.chara .star{display:none}
+.chara.normal .eye-open,.chara.normal .mouth-smile{display:block}
+.chara.happy .eye-happy,.chara.happy .mouth-smile,.chara.happy .blush{display:block}
+.chara.cheer .eye-happy,.chara.cheer .mouth-o,.chara.cheer .blush,.chara.cheer .star{display:block}
+.chara.gentle .eye-open,.chara.gentle .mouth-line{display:block}
+.chara.bounce{animation:bounce .6s ease}
+@keyframes bounce{0%{transform:translateY(0)}30%{transform:translateY(-14px) scale(1.04)}60%{transform:translateY(0)}80%{transform:translateY(-5px)}100%{transform:translateY(0)}}
+
+/* map */
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(14px,1fr));gap:3px}
+.map i{display:block;aspect-ratio:1;border-radius:3px;background:var(--surface2)}
+.map i.done{background:var(--ok)}
+.map i.weak{background:var(--ng)}
+.map i.learn{background:#7fb0ff}
+.map i.gold{background:var(--gold)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);font-weight:700}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px;background:var(--surface2)}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--surface2)}
+.item .q{font-size:14px;color:var(--muted);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.item .a{font-family:var(--font-display);font-weight:900;font-size:18px}
+.item .id{font-weight:800;color:var(--muted)}
+.item .meta{font-size:13px;font-weight:700;color:var(--ng);white-space:nowrap}
+.item.tappable{cursor:pointer}
+.days{display:flex;flex-direction:column;gap:6px}
+.day{display:grid;grid-template-columns:110px 1fr auto;gap:10px;align-items:center;font-weight:700}
+.day .d{color:var(--muted);font-size:14px}
+.badges{display:flex;gap:10px;flex-wrap:wrap}
+.badge{display:flex;flex-direction:column;align-items:center;gap:4px;width:84px;padding:10px 6px;border-radius:14px;background:var(--surface2);font-size:12px;font-weight:700;text-align:center;color:var(--muted)}
+.badge.got{background:var(--gold-soft);color:#8a6400}
+.badge .ic{font-size:26px}
+.badge:not(.got) .ic{filter:grayscale(1);opacity:.4}
+
+/* settings */
+label.set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-weight:700}
+label.set:last-child{border-bottom:0}
+label.set span.d{font-size:13px;color:var(--muted);font-weight:600;display:block}
+select,input[type=number],input[type=text]{font:inherit;font-weight:700;color:var(--fg);background:var(--surface2);border:0;border-radius:12px;padding:10px 12px;min-height:44px}
+input[type=number]{width:90px;text-align:center}
+input[type=text]{width:100%}
+.switch{position:relative;width:58px;height:34px;border-radius:999px;background:var(--line);flex:none;transition:background .2s}
+.switch:after{content:"";position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s}
+.switch.on{background:var(--ok)}
+.switch.on:after{left:27px}
+textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;color:var(--fg);background:var(--surface2);border:0;border-radius:12px;padding:10px}
+.note{font-size:14px;color:var(--muted);font-weight:600}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+.rangegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.rangegrid .btn{min-height:48px;font-size:15px;padding:6px 8px}
+.rangegrid .btn.sel{background:var(--accent);color:var(--accent-fg)}
+.summary-wrong{max-height:40vh;overflow:auto}
+.confirm{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+</style>
+
+<div id="app">
+  <div class="topbar">
+    <button class="iconbtn" id="btnHome" aria-label="ホームへ">🏠</button>
+    <h1 id="title">学院1000 社会マスター</h1>
+    <div class="spacer"></div>
+    <span class="pill num" id="todayPill">きょう 0問</span>
+    <button class="iconbtn" id="btnHistory" aria-label="記録">📒</button>
+    <button class="iconbtn" id="btnSettings" aria-label="設定">⚙️</button>
+  </div>
+
+  <div class="stage">
+    <!-- HOME -->
+    <section class="screen" id="scrHome">
+      <div class="wrap">
+        <div class="card hero">
+          <div id="charaHome"></div>
+          <div class="bubble" id="homeBubble">こんにちは！きょうも いっしょに がんばろうね。</div>
+        </div>
+        <div class="card">
+          <h2>おぼえた数</h2>
+          <div class="row" style="align-items:baseline">
+            <div class="stat grow"><div class="v num"><span id="stLearned">0</span><span style="font-size:16px;color:var(--muted)"> / 1000</span></div><div class="l">おぼえた用語</div></div>
+            <div class="stat"><div class="v num" id="stWeak">0</div><div class="l">苦手（ふくしゅう待ち）</div></div>
+            <div class="stat"><div class="v num" id="stStreak">0</div><div class="l">連続 日</div></div>
+            <div class="stat"><div class="v num" id="stToday">0</div><div class="l">きょうの正解</div></div>
+          </div>
+          <div style="height:12px"></div>
+          <div class="bar"><i id="barLearned" style="width:0%"></i></div>
+          <div class="row" style="justify-content:space-between;margin-top:8px"><span class="note">きょうの目標 <b class="num" id="goalText">0 / 20問</b></span><span class="note" id="rangeNote"></span></div>
+          <div class="bar" style="margin-top:6px;height:8px"><i id="barGoal" class="gold" style="width:0%"></i></div>
+        </div>
+        <div class="modes">
+          <button class="btn primary" id="modeToday">きょうの練習<span class="sub">ふくしゅう＋新しい用語</span></button>
+          <button class="btn pink" id="modeWeak">苦手だけ<span class="sub" id="weakSub">まちがえた用語をもう一度</span></button>
+          <button class="btn" id="modeRange">はんいを決めて練習<span class="sub" id="rangeSub">番号・分野をえらぶ</span></button>
+        </div>
+        <div class="card">
+          <h2>1000マス 進捗マップ</h2>
+          <div class="map" id="mapHome"></div>
+          <div class="legend" style="margin-top:8px"><span><i style="background:#7fb0ff"></i>一度できた</span><span><i style="background:var(--ok)"></i>おぼえた</span><span><i style="background:var(--ng)"></i>苦手</span><span><i style="background:var(--gold)"></i>苦手を克服</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RANGE PICKER -->
+    <section class="screen" id="scrRange" hidden>
+      <div class="wrap">
+        <div class="card">
+          <h2>分野</h2>
+          <div class="row" id="catRow"></div>
+        </div>
+        <div class="card">
+          <h2>番号のはんい（100問ずつ）</h2>
+          <div class="rangegrid" id="rangeGrid"></div>
+          <div class="row" style="margin-top:12px">
+            <label class="note">から <input type="number" id="rFrom" min="1" max="1000" value="1"></label>
+            <label class="note">まで <input type="number" id="rTo" min="1" max="1000" value="100"></label>
+            <span class="note" id="rangeCount"></span>
+          </div>
+        </div>
+        <div class="card">
+          <h2>出し方</h2>
+          <div class="row">
+            <button class="btn" data-order="seq" id="ordSeq">番号順</button>
+            <button class="btn" data-order="random" id="ordRnd">ランダム</button>
+            <button class="btn" data-order="new" id="ordNew">まだやってない用語だけ</button>
+          </div>
+        </div>
+        <div class="row">
+          <button class="btn primary big" id="startRange">この はんいで スタート</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUIZ -->
+    <section class="screen" id="scrQuiz" hidden>
+      <div class="wrap">
+        <div class="qhead">
+          <span class="qcount num" id="qProgress">1 / 20</span>
+          <div class="bar grow" style="height:10px"><i id="qBar" style="width:0%"></i></div>
+          <span class="combo num" id="combo"></span>
+        </div>
+        <div class="qcard">
+          <div class="qnum"><span class="num" id="qId">No.1</span><span class="pill" id="qCat">地理</span><span class="retry-tag" id="qRetry" hidden>さっき まちがえた問題</span><button class="iconbtn" id="btnSpeak" aria-label="もう一回読む" style="margin-left:auto">🔊</button></div>
+          <p class="qtext" id="qText">…</p>
+          <div class="listen" id="listenRow">
+            <div class="mic" id="micIcon">🎤</div>
+            <div class="grow"><div id="listenState">じゅんびちゅう…</div><div class="heard" id="heard"></div></div>
+          </div>
+          <div class="answer" id="answerBox"><span class="a" id="ansText"></span><span class="k" id="ansKana"></span></div>
+        </div>
+        <div class="controls" id="ctlListen">
+          <button class="btn big primary" id="btnMic">🎤 こたえる</button>
+          <button class="btn big" id="btnShow">こたえを見る</button>
+        </div>
+        <div class="controls" id="ctlJudge" hidden>
+          <button class="btn huge ok" id="btnOk">⭕ できた</button>
+          <button class="btn huge ng" id="btnNg">❌ まだ</button>
+        </div>
+        <div class="controls" id="ctlNext" hidden>
+          <button class="btn ghost" id="btnFlipOk" hidden>やっぱり ⭕</button>
+          <button class="btn ghost" id="btnFlipNg" hidden>やっぱり ❌</button>
+          <button class="btn big primary" id="btnNext">つぎへ ▶</button>
+        </div>
+        <div class="charrow card" style="padding:12px">
+          <div style="width:84px;flex:none" id="charaQuiz"></div>
+          <div class="bubble" id="quizBubble">がんばれ！</div>
+        </div>
+        <div class="row" style="justify-content:flex-end"><button class="btn ghost" id="btnQuit" style="min-height:44px;font-size:15px">きょうはここまで</button></div>
+      </div>
+    </section>
+
+    <!-- SUMMARY -->
+    <section class="screen" id="scrSummary" hidden>
+      <div class="wrap">
+        <div class="card hero">
+          <div id="charaSum"></div>
+          <div class="bubble" id="sumBubble">おつかれさま！</div>
+        </div>
+        <div class="card">
+          <h2>けっか</h2>
+          <div class="stats">
+            <div class="stat"><div class="v num" id="sumOk">0</div><div class="l">正解</div></div>
+            <div class="stat"><div class="v num" id="sumNg">0</div><div class="l">まちがえた</div></div>
+            <div class="stat"><div class="v num" id="sumFixed">0</div><div class="l">まちがえてから できた</div></div>
+            <div class="stat"><div class="v num" id="sumTotal">0</div><div class="l">きょうの合計</div></div>
+          </div>
+        </div>
+        <div class="card" id="sumWrongCard">
+          <h2>きょう まちがえた用語（あとでもう一度）</h2>
+          <div class="list summary-wrong" id="sumWrongList"></div>
+        </div>
+        <div class="card" id="sumBadgeCard" hidden>
+          <h2>🎉 あたらしいバッジ</h2>
+          <div class="badges" id="sumBadges"></div>
+        </div>
+        <div class="row">
+          <button class="btn primary big" id="btnAgain">もう20問やる</button>
+          <button class="btn big" id="btnSumHome">ホームへ</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- HISTORY -->
+    <section class="screen" id="scrHistory" hidden>
+      <div class="wrap">
+        <div class="card">
+          <h2>バッジ</h2>
+          <div class="badges" id="badgeList"></div>
+        </div>
+        <div class="card">
+          <h2>苦手リスト（ふくしゅうが必要な用語）</h2>
+          <div class="note" style="margin-bottom:8px">2回つづけて正解すると、このリストから卒業します。</div>
+          <div class="list" id="weakList"></div>
+        </div>
+        <div class="card">
+          <h2>日ごとの記録</h2>
+          <div class="days" id="dayList"></div>
+        </div>
+        <div class="card">
+          <h2>進捗マップ</h2>
+          <div class="map" id="mapHist"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="screen" id="scrSettings" hidden>
+      <div class="wrap">
+        <div class="card">
+          <h2>練習のせってい</h2>
+          <label class="set"><span>名前（キャラクターが呼びます）</span><input type="text" id="setName" style="max-width:200px"></label>
+          <label class="set"><span>1回の問題数</span><select id="setPer"><option>10</option><option>15</option><option selected>20</option><option>30</option><option>40</option><option>50</option></select></label>
+          <label class="set"><span>きょうの目標（問）</span><input type="number" id="setGoal" min="5" max="200" step="5"></label>
+          <label class="set"><span>まちがえた問題を、何問あとにもう一度出す</span><select id="setGap"><option value="2">2〜3問あと</option><option value="3" selected>3〜5問あと</option><option value="5">5〜8問あと</option></select></label>
+        </div>
+        <div class="card">
+          <h2>声・判定</h2>
+          <label class="set"><span>問題を読み上げる</span><button class="switch" id="swReadQ" role="switch"></button></label>
+          <label class="set"><span>こたえを読み上げる</span><button class="switch" id="swReadA" role="switch"></button></label>
+          <label class="set"><span>音声認識で自動判定<span class="d" id="voiceNote">マイクが使える環境でだけ動きます</span></span><button class="switch" id="swVoice" role="switch"></button></label>
+          <label class="set"><span>こたえたら自動でマイクをスタート</span><button class="switch" id="swAutoMic" role="switch"></button></label>
+          <label class="set"><span>キャラクターがしゃべる</span><button class="switch" id="swChar" role="switch"></button></label>
+          <label class="set"><span>効果音</span><button class="switch" id="swSfx" role="switch"></button></label>
+          <label class="set"><span>読み上げの速さ</span><select id="setRate"><option value="0.85">ゆっくり</option><option value="1" selected>ふつう</option><option value="1.15">はやめ</option><option value="1.3">はやい</option></select></label>
+          <label class="set"><span>声</span><select id="setVoice"><option value="">自動</option></select></label>
+          <div class="row" style="margin-top:10px"><button class="btn" id="btnTestVoice">🔊 声をためす</button><button class="btn" id="btnTestMic">🎤 マイクをためす</button><span class="note" id="micTestResult"></span></div>
+        </div>
+        <div class="card">
+          <h2>問題を直す</h2>
+          <div class="row"><input type="number" id="editId" min="1" max="1000" placeholder="番号"><button class="btn" id="btnEditLoad">ひらく</button></div>
+          <div id="editBox" hidden style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
+            <label class="note">問題文<input type="text" id="editQ"></label>
+            <label class="note">こたえ<input type="text" id="editA"></label>
+            <label class="note">こたえの読み（ひらがな）<input type="text" id="editK"></label>
+            <label class="note">ほかに正解にする言いかた（、で区切る）<input type="text" id="editAlt"></label>
+            <div class="row"><button class="btn primary" id="btnEditSave">保存</button><button class="btn ghost" id="btnEditReset">元にもどす</button></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>記録のバックアップ</h2>
+          <div class="note">記録はこの端末のブラウザに保存されます。別の端末に移すときは、下の文字をコピーして、移し先で「読みこむ」に貼りつけてください。</div>
+          <div class="row" style="margin-top:10px"><button class="btn" id="btnExport">書き出す（コピー）</button><button class="btn" id="btnImport">読みこむ</button><button class="btn ghost" id="btnResetAll" style="color:var(--ng)">記録を全部けす</button></div>
+          <div id="ioBox" hidden style="margin-top:10px"><textarea id="ioText" placeholder="ここに貼りつけ"></textarea><div class="row" style="margin-top:8px"><button class="btn primary" id="btnImportGo">この内容で読みこむ</button></div></div>
+          <div id="resetBox" hidden class="confirm" style="margin-top:10px"><span class="note">本当に全部けしますか？（元にもどせません）</span><button class="btn ng" id="btnResetGo">けす</button><button class="btn ghost" id="btnResetNo">やめる</button></div>
+        </div>
+        <div class="note">バージョン 1.0 ／ 用語データ: 学院1000（社会）</div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="flash" id="flash"><div class="mark" id="flashMark">⭕</div></div>
+<canvas id="confetti"></canvas>
+<div class="toast" id="toast"></div>
+
+<script id="quiz-data" type="application/json">[{"id":1,"q":"青森・秋田の県境の世界自然遺産に登録されている山地の名称を漢字で答えなさい。","a":"白神山地","kana":"しらかみさんち","cat":"地理","sec":"A"},{"id":2,"q":"帯広市を中心とする北海道の平野の名称を漢字で答えなさい。","a":"十勝平野","kana":"とかちへいや","cat":"地理","sec":"A"},{"id":3,"q":"日本最後の清流と呼ばれ、増水時に沈むように設計された沈下橋でも有名な河川の名称を漢字で答えなさい。","a":"四万十川","kana":"しまんとがわ","cat":"地理","sec":"A"},{"id":4,"q":"2024年1月1日に起こった地震災害の名称を漢字6字で書きなさい。","a":"能登半島地震","kana":"のとはんとうじしん","cat":"地理","sec":"A"},{"id":5,"q":"河川の河口に細かい土砂が堆積して形成された地形の名称を漢字で答えなさい。","a":"三角州","kana":"さんかくす","cat":"地理","sec":"A"},{"id":6,"q":"比較的小さな荷物を全国各地に届ける輸送サービスの名称を漢字3字で答えなさい。","a":"宅配便","kana":"たくはいびん","cat":"地理","sec":"A"},{"id":7,"q":"日本海に突き出た石川県の半島の名称を漢字で答えなさい。","a":"能登半島","kana":"のとはんとう","cat":"地理","sec":"A"},{"id":8,"q":"木曽川を水源とする愛知用水が流れる半島の名称を漢字で答えなさい。","a":"知多半島","kana":"ちたはんとう","cat":"地理","sec":"A"},{"id":9,"q":"たまねぎの生産が盛んな兵庫県の島の名称を漢字で答えなさい。","a":"淡路島","kana":"あわじしま","cat":"地理","sec":"A"},{"id":10,"q":"旭川市を中心とする盆地の名称を漢字で答えなさい。","a":"上川盆地","kana":"かみかわぼんち","cat":"地理","sec":"A"},{"id":11,"q":"電照菊やメロンの栽培で有名な愛知県の半島の名称を漢字で答えなさい。","a":"渥美半島","kana":"あつみはんとう","cat":"地理","sec":"A"},{"id":12,"q":"えさの桑を栽培し、蚕を飼育してまゆをとる農業の名称を漢字で答えなさい。","a":"養蚕","kana":"ようさん","cat":"地理","sec":"A"},{"id":13,"q":"日本で3番目に大きく、ほたて貝の養殖が盛んな北海道の汽水湖の名称を答えなさい。","a":"サロマ湖","kana":"さろまこ","cat":"地理","sec":"A"},{"id":14,"q":"北海道の先住民の名称を答えなさい。","a":"アイヌ","kana":"あいぬ","cat":"地理","sec":"A"},{"id":15,"q":"岡山県で石油化学工業と鉄鋼業の両方が行われている都市の名称を漢字で答えなさい。","a":"倉敷市","kana":"くらしきし","cat":"地理","sec":"A"},{"id":16,"q":"しじみの産地として有名な島根県の湖の名称を漢字で答えなさい。","a":"宍道湖","kana":"しんじこ","cat":"地理","sec":"A"},{"id":17,"q":"中国地方の日本海側の地域名を漢字2字で答えなさい。","a":"山陰","kana":"さんいん","cat":"地理","sec":"A"},{"id":18,"q":"プラスチックごみが海を漂う間に、波や太陽光の影響で細かくなった破片の名称をカタカナで答えなさい。","a":"マイクロプラスチック","kana":"まいくろぷらすちっく","cat":"地理","sec":"A"},{"id":19,"q":"北海道で最も標高の高い山の名称を漢字で答えなさい。","a":"大雪山（旭岳）","kana":"だいせつざん","cat":"地理","sec":"A"},{"id":20,"q":"電気モーターとガソリンを燃やすエンジンなどを組み合わせて走る自動車の名称を答えなさい。","a":"ハイブリッドカー","kana":"はいぶりっどかー","cat":"地理","sec":"A"},{"id":21,"q":"1901年に操業を開始した、官営製鉄所の名称を漢字で答えなさい。","a":"八幡製鉄所","kana":"やはたせいてつしょ","cat":"歴史","sec":"A"},{"id":22,"q":"京都府の日本海側に位置する日本三景の1つの名称を漢字で答えなさい。","a":"天橋立","kana":"あまのはしだて","cat":"地理","sec":"A"},{"id":23,"q":"福島県の人口第1位の都市で、東北新幹線の停車駅が存在する都市の名称を漢字で答えなさい。","a":"郡山市","kana":"こおりやまし","cat":"地理","sec":"A"},{"id":24,"q":"魚が集まるように、海岸・川岸・湖岸などに作られる森林の名称を漢字で答えなさい。","a":"魚付林","kana":"うおつきりん","cat":"地理","sec":"A"},{"id":25,"q":"五稜郭や赤レンガ倉庫などで有名な北海道南部の観光都市の名称を漢字で答えなさい。","a":"函館市","kana":"はこだてし","cat":"地理","sec":"A"},{"id":26,"q":"稲の栽培時に一時的に水田から水を抜いて、稲の生育を促進する方法の名称を答えなさい。","a":"中干し","kana":"なかぼし","cat":"地理","sec":"A"},{"id":27,"q":"広島湾で盛んに養殖されている水産物の名称をひらがなで答えなさい。","a":"かき","kana":"かき","cat":"地理","sec":"A"},{"id":28,"q":"天竜川の水源となっている湖の名称を漢字で答えなさい。","a":"諏訪湖","kana":"すわこ","cat":"地理","sec":"A"},{"id":29,"q":"熊本県を流れる三大急流の1つである河川の名称を漢字で答えなさい。","a":"球磨川","kana":"くまがわ","cat":"地理","sec":"A"},{"id":30,"q":"世界文化遺産に登録されている岐阜県の集落の名称を漢字で答えなさい。","a":"白川郷","kana":"しらかわごう","cat":"地理","sec":"A"},{"id":31,"q":"東北地方の太平洋側で初夏に北東方向から吹く冷たく湿った風の名称を答えなさい。","a":"やませ","kana":"やませ","cat":"地理","sec":"A"},{"id":32,"q":"島根県西部に位置する世界文化遺産の名称を漢字4字で答えなさい。","a":"石見銀山","kana":"いわみぎんざん","cat":"地理","sec":"A"},{"id":33,"q":"アジア西部とアフリカ北部にまたがる地域の名称を漢字で答えなさい。","a":"中東","kana":"ちゅうとう","cat":"地理","sec":"A"},{"id":34,"q":"新幹線の愛称でもある、群馬県と長野県の県境に位置する山の名称を漢字で答えなさい。","a":"浅間山","kana":"あさまやま","cat":"地理","sec":"A"},{"id":35,"q":"1895年に日清戦争の講和条約が結ばれた、本州最西端の都市の名称を漢字で答えなさい。","a":"下関市","kana":"しものせきし","cat":"地理","sec":"A"},{"id":36,"q":"宍道湖に面した「水の都」と呼ばれる都市の名称を漢字で答えなさい。","a":"松江市","kana":"まつえし","cat":"地理","sec":"A"},{"id":37,"q":"陶磁器の生産が盛んな岐阜県の都市の名称を漢字で答えなさい。","a":"多治見市","kana":"たじみし","cat":"地理","sec":"A"},{"id":38,"q":"石炭・鉄鉱石とともに、鉄鋼の原料となる鉱物の名称を漢字で答えなさい。","a":"石灰石","kana":"せっかいせき","cat":"地理","sec":"A"},{"id":39,"q":"中国地方の瀬戸内海側の地域名を漢字2字で答えなさい。","a":"山陽","kana":"さんよう","cat":"地理","sec":"A"},{"id":40,"q":"平地で夏に栽培出来ない野菜を涼しい高原などで生産する農業の名称を漢字で答えなさい。","a":"高冷地農業","kana":"こうれいちのうぎょう","cat":"地理","sec":"A"},{"id":41,"q":"兵庫県に位置する、1993年に登録された世界文化遺産の名称を漢字で答えなさい。","a":"姫路城","kana":"ひめじじょう","cat":"地理","sec":"A"},{"id":42,"q":"ラムサール条約にも登録されている、北海道東部の湿原の名称を漢字で答えなさい。","a":"釧路湿原","kana":"くしろしつげん","cat":"地理","sec":"A"},{"id":43,"q":"伝統的工芸品のまげわっぱで有名な秋田県の都市名を漢字で答えなさい。","a":"大館市","kana":"おおだてし","cat":"地理","sec":"A"},{"id":44,"q":"鉄鋼業と石油化学工業が行われている九州地方の都市名を漢字で答えなさい。","a":"大分市","kana":"おおいたし","cat":"地理","sec":"A"},{"id":45,"q":"根室半島の納沙布岬の沖に点在し、北方領土の1つである群島の名称を漢字で答えなさい。","a":"歯舞群島","kana":"はぼまいぐんとう","cat":"地理","sec":"A"},{"id":46,"q":"三重県北部に位置する、石油化学工業が盛んな都市の名称を漢字で答えなさい。","a":"四日市市","kana":"よっかいちし","cat":"地理","sec":"A"},{"id":47,"q":"小千谷市・長岡市・三条市などが位置する平野の名称を漢字で答えなさい。","a":"越後平野","kana":"えちごへいや","cat":"地理","sec":"A"},{"id":48,"q":"セメント工業、食料品工業（水産加工）が盛んな青森県の都市の名称を漢字で答えなさい。","a":"八戸市","kana":"はちのへし","cat":"地理","sec":"A"},{"id":49,"q":"陸地の周囲に広がる水深200mぐらいまでの緩やかな海底の名称を漢字で答えなさい。","a":"大陸棚","kana":"たいりくだな","cat":"地理","sec":"A"},{"id":50,"q":"政令指定都市で最も人口の少ない都市名を漢字で答えなさい。","a":"静岡市","kana":"しずおかし","cat":"地理","sec":"A"},{"id":51,"q":"京都府で生産され、応仁の乱の西軍陣地が置かれた場所で発達した絹織物の名称を漢字で答えなさい。","a":"西陣織","kana":"にしじんおり","cat":"地理","sec":"A"},{"id":52,"q":"他の地域よりも出荷時期を早める栽培方法の名称を漢字で答えなさい。","a":"促成栽培","kana":"そくせいさいばい","cat":"地理","sec":"A"},{"id":53,"q":"海外に生産拠点を置く企業が増え、国内の製造業が衰退する現象の名称を答えなさい。","a":"産業の空洞化","kana":"さんぎょうのくうどうか","cat":"地理","sec":"A"},{"id":54,"q":"北海道新幹線の下りの終点である駅の名称を漢字で答えなさい。","a":"新函館北斗駅","kana":"しんはこだてほくとえき","cat":"地理","sec":"A"},{"id":55,"q":"石狩川流域などにみられる、河川の蛇行によって形成された湖を何というか、漢字4字で答えなさい。","a":"三日月湖","kana":"みかづきこ","cat":"地理","sec":"A"},{"id":56,"q":"関東から九州北部まで工業地帯や工業地域が帯状に連なる地域の名称を答えなさい。","a":"太平洋ベルト","kana":"たいへいようべると","cat":"地理","sec":"A"},{"id":57,"q":"滋賀県甲賀市で生産されている、焼き物の名称を漢字で答えなさい。","a":"信楽焼","kana":"しがらきやき","cat":"地理","sec":"A"},{"id":58,"q":"一日の最高気温が30度以上を上回る日の名称を漢字で答えなさい。","a":"真夏日","kana":"まなつび","cat":"地理","sec":"A"},{"id":59,"q":"1963年、日本で初めて開通した高速道路の名称を漢字で答えなさい。","a":"名神高速道路","kana":"めいしんこうそくどうろ","cat":"地理","sec":"A"},{"id":60,"q":"自然災害の被害状況を予測し、避難経路や場所を記した地図の名称をカタカナで答えなさい。","a":"ハザードマップ","kana":"はざーどまっぷ","cat":"地理","sec":"A"},{"id":61,"q":"1995年1月17日に淡路島北部沖を震源として発生した地震の名前を漢字で答えなさい。","a":"阪神・淡路大震災","kana":"はんしんあわじだいしんさい","cat":"地理","sec":"A"},{"id":62,"q":"秋田県で開催される東北三大祭りの1つの名称を漢字2字で答えなさい。","a":"竿灯（竿燈）","kana":"かんとう","cat":"地理","sec":"A"},{"id":63,"q":"自宅や充電スタンドで充電して使用する、エンジンを使用しない自動車の名称をアルファベット2字で答えなさい。","a":"EV","kana":"いーぶい","cat":"地理","sec":"A"},{"id":64,"q":"1960年代に石炭から石油へとエネルギーの中心が変わったことの名称を答えなさい。","a":"エネルギー革命","kana":"えねるぎーかくめい","cat":"地理","sec":"A"},{"id":65,"q":"千枚田とも呼ばれる、斜面に階段状に造られた田の名称を漢字で答えなさい。","a":"棚田","kana":"たなだ","cat":"地理","sec":"A"},{"id":66,"q":"1970年頃に始まった、作付面積を制限した政策の名称を漢字で答えなさい。","a":"減反政策","kana":"げんたんせいさく","cat":"地理","sec":"A"},{"id":67,"q":"埼玉県と千葉県の県境を形成する、利根川の分流の名称を漢字で答えなさい。","a":"江戸川","kana":"えどがわ","cat":"地理","sec":"A"},{"id":68,"q":"世界最大級のカルデラを持つ熊本県の山の名称を漢字で答えなさい。","a":"阿蘇山","kana":"あそさん","cat":"地理","sec":"A"},{"id":69,"q":"ヤマネコの生息地としても知られ、世界自然遺産に登録された島の名称を漢字で答えなさい。","a":"西表島","kana":"いりおもてじま","cat":"地理","sec":"A"},{"id":70,"q":"筑後川の流域に広がる平野の名称を漢字で答えなさい。","a":"筑紫平野","kana":"つくしへいや","cat":"地理","sec":"A"},{"id":71,"q":"沖合漁業の基地になっている千葉県の漁港の名称を漢字で答えなさい。","a":"銚子港","kana":"ちょうしこう","cat":"地理","sec":"A"},{"id":72,"q":"金沢市にある日本三名園の1つの名称を漢字で答えなさい。","a":"兼六園","kana":"けんろくえん","cat":"地理","sec":"A"},{"id":73,"q":"広島市は何という川の三角州に広がる都市であるか、その名称を漢字で答えなさい。","a":"太田川","kana":"おおたがわ","cat":"地理","sec":"A"},{"id":74,"q":"領海を除く沿岸から200カイリまでの水域の名称を漢字で答えなさい。","a":"(排他的)経済水域","kana":"はいたてきけいざいすいいき","cat":"地理","sec":"A"},{"id":75,"q":"液化天然ガスの別称をアルファベットで答えなさい。","a":"LNG","kana":"えるえぬじー","cat":"地理","sec":"A"},{"id":76,"q":"人口百万人以上の都市のうち、都道府県庁所在地ではない都市名を漢字で答えなさい。","a":"川崎市","kana":"かわさきし","cat":"地理","sec":"A"},{"id":77,"q":"古くから朝鮮半島の窓口であった九州の島の名称を漢字で答えなさい。","a":"対馬","kana":"つしま","cat":"地理","sec":"A"},{"id":78,"q":"陶磁器の生産が盛んな愛知県の都市の名称を漢字で答えなさい。","a":"瀬戸市","kana":"せとし","cat":"地理","sec":"A"},{"id":79,"q":"和歌山市を河口に持ち、上流の奈良県では吉野川と呼称される河川の名称を答えなさい。","a":"紀の川","kana":"きのかわ","cat":"地理","sec":"A"},{"id":80,"q":"日本の南の端にあたる島の名称を漢字で答えなさい。","a":"沖ノ鳥島","kana":"おきのとりしま","cat":"地理","sec":"A"},{"id":81,"q":"兵庫県神戸市と淡路島を結ぶ世界で2番目に長い吊り橋の名称を漢字で答えなさい。","a":"明石海峡大橋","kana":"あかしかいきょうおおはし","cat":"地理","sec":"A"},{"id":82,"q":"稚魚を一定の大きさまで育てて放流し、成長後に獲る漁業の名称を漢字で答えなさい。","a":"栽培漁業","kana":"さいばいぎょぎょう","cat":"地理","sec":"A"},{"id":83,"q":"1988年に開通した北海道と青森県を結ぶ海底トンネルの名称を答えなさい。","a":"青函トンネル","kana":"せいかんとんねる","cat":"地理","sec":"A"},{"id":84,"q":"下流域が東京都と神奈川県の県境を形成する河川の名称を漢字で答えなさい。","a":"多摩川","kana":"たまがわ","cat":"地理","sec":"A"},{"id":85,"q":"水はけの悪い土地に埋めた穴の開いた管から排水する仕組みの名称を答えなさい。","a":"暗きょ排水","kana":"あんきょはいすい","cat":"地理","sec":"A"},{"id":86,"q":"諏訪湖を水源とし、木曽山脈と赤石山脈の間を流れ太平洋に注ぐ河川の名称を漢字で答えなさい。","a":"天竜川","kana":"てんりゅうがわ","cat":"地理","sec":"A"},{"id":87,"q":"利根川の下流域に広がる低湿地の名称を漢字2字で答えなさい。","a":"水郷","kana":"すいごう","cat":"地理","sec":"A"},{"id":88,"q":"日本を含む新期造山帯の名称を漢字で答えなさい。","a":"環太平洋造山帯","kana":"かんたいへいようぞうざんたい","cat":"地理","sec":"A"},{"id":89,"q":"高知県いの町などで生産されている和紙の名称を漢字で答えなさい。","a":"土佐和紙","kana":"とさわし","cat":"地理","sec":"A"},{"id":90,"q":"乳製品を生産するために乳牛などを飼育する農業の名称を漢字で答えなさい。","a":"酪農","kana":"らくのう","cat":"地理","sec":"A"},{"id":91,"q":"茨城県に位置する、日本で2番目に面積が大きい湖の名称を漢字で答えなさい。","a":"霞ヶ浦","kana":"かすみがうら","cat":"地理","sec":"A"},{"id":92,"q":"かつては自治都市で、現在は政令指定都市で石油化学工業が盛んな大阪府の都市名を漢字で答えなさい。","a":"堺市","kana":"さかいし","cat":"地理","sec":"A"},{"id":93,"q":"上越新幹線と北陸新幹線が分岐する駅の名称を漢字で答えなさい。","a":"高崎駅","kana":"たかさきえき","cat":"地理","sec":"A"},{"id":94,"q":"神奈川県に位置する政令指定都市の数を算用数字で答えなさい。","a":"3","kana":"さん","cat":"地理","sec":"A"},{"id":95,"q":"水戸市に位置する日本三名園の1つの名称を漢字で答えなさい。","a":"偕楽園","kana":"かいらくえん","cat":"地理","sec":"A"},{"id":96,"q":"暖流と寒流がぶつかり合うところの名称を漢字で答えなさい。","a":"潮目（潮境）","kana":"しおめ","cat":"地理","sec":"A"},{"id":97,"q":"かつて海軍の軍港があり、鉄鋼業も盛んだった広島県の造船業の都市の名称を漢字で答えなさい。","a":"呉市","kana":"くれし","cat":"地理","sec":"A"},{"id":98,"q":"秋田県に位置する、日本で最も深い湖の名称を漢字で答えなさい。","a":"田沢湖","kana":"たざわこ","cat":"地理","sec":"A"},{"id":99,"q":"食料品工業のうち、米や麦・大豆などを発酵させ、酒・しょうゆ・みそなどをつくる工業の名称を漢字で答えなさい。","a":"醸造業","kana":"じょうぞうぎょう","cat":"地理","sec":"A"},{"id":100,"q":"千曲川は下流の新潟県で何と呼ばれるかを漢字で答えなさい。","a":"信濃川","kana":"しなのがわ","cat":"地理","sec":"A"},{"id":101,"q":"日本三大急流である富士川が注ぐ湾の名称を漢字で答えなさい。","a":"駿河湾","kana":"するがわん","cat":"地理","sec":"A"},{"id":102,"q":"三重県で発生した四日市ぜんそくの原因物質の名称を漢字で答えなさい。","a":"二酸化硫黄","kana":"にさんかいおう","cat":"地理","sec":"A"},{"id":103,"q":"上流部が瀬田川・宇治川と呼ばれ、大阪平野を河口に持つ河川の名称を漢字で答えなさい。","a":"淀川","kana":"よどがわ","cat":"地理","sec":"A"},{"id":104,"q":"一日の最高気温が35度以上を上回る日の名称を漢字で答えなさい。","a":"猛暑日","kana":"もうしょび","cat":"地理","sec":"A"},{"id":105,"q":"造船業が行われている長崎県人口第2位の都市名の名称を漢字で答えなさい。","a":"佐世保市","kana":"させぼし","cat":"地理","sec":"A"},{"id":106,"q":"河川が平地に出た場所に土砂が堆積して形成された地形の名称を漢字で答えなさい。","a":"扇状地","kana":"せんじょうち","cat":"地理","sec":"A"},{"id":107,"q":"尾鷲ひのき・吉野すぎとともに、人工の三大美林であるものの名称を答えなさい。","a":"天竜すぎ","kana":"てんりゅうすぎ","cat":"地理","sec":"A"},{"id":108,"q":"最上川流域で生産され、藍とならび染物に使われる代表的な植物の名称を漢字で答えなさい。","a":"紅花","kana":"べにばな","cat":"地理","sec":"A"},{"id":109,"q":"日本の貿易における、自動車の輸入相手先第1位の国名を答えなさい。","a":"ドイツ","kana":"どいつ","cat":"地理","sec":"A"},{"id":110,"q":"房総半島の東側に広がる砂浜海岸の名称を漢字で答えなさい。","a":"九十九里浜","kana":"くじゅうくりはま","cat":"地理","sec":"A"},{"id":111,"q":"海岸線から12海里までの範囲の名称を漢字で答えなさい。","a":"領海","kana":"りょうかい","cat":"地理","sec":"A"},{"id":112,"q":"第一次石油危機の原因にもなった、戦争の名称を漢字7字で答えなさい。","a":"第四次中東戦争","kana":"だいよじちゅうとうせんそう","cat":"歴史","sec":"A"},{"id":113,"q":"香川県に位置する、空海によってつくられたとされるため池の名称を漢字で答えなさい。","a":"満濃池","kana":"まんのういけ","cat":"地理","sec":"A"},{"id":114,"q":"経済産業大臣によって指定された伝統的工芸品についているマークの名称を漢字で答えなさい。","a":"伝統証紙","kana":"でんとうしょうし","cat":"地理","sec":"A"},{"id":115,"q":"日本海側で最も水揚げ量の多い漁港の名称を漢字で答えなさい。","a":"境港","kana":"さかいみなと","cat":"地理","sec":"A"},{"id":116,"q":"山陽新幹線の終点である福岡県の駅の名称を漢字で答えなさい。","a":"博多駅","kana":"はかたえき","cat":"地理","sec":"A"},{"id":117,"q":"人口が百万人以下で、百万人に最も近い都市名を答えなさい。","a":"千葉市","kana":"ちばし","cat":"地理","sec":"A"},{"id":118,"q":"浅間山のふもとで、群馬県の高原野菜の生産地となっている村の名称を漢字で答えなさい。","a":"嬬恋村","kana":"つまごいむら","cat":"地理","sec":"A"},{"id":119,"q":"世界自然遺産に登録され、九州最高峰の山もそびえる、鹿児島県の島の名称を漢字で答えなさい。","a":"屋久島","kana":"やくしま","cat":"地理","sec":"A"},{"id":120,"q":"世界自然遺産が位置する北海道東部の半島の名称を漢字で答えなさい。","a":"知床半島","kana":"しれとこはんとう","cat":"地理","sec":"A"},{"id":121,"q":"高度経済成長期に発生した水俣病の原因物質の名称を漢字で答えなさい。","a":"有機水銀","kana":"ゆうきすいぎん","cat":"地理","sec":"A"},{"id":122,"q":"遠洋漁業の基地になっている静岡県の漁港の名称を漢字で答えなさい。","a":"焼津港","kana":"やいづこう","cat":"地理","sec":"A"},{"id":123,"q":"東京都から新潟県へ延びる高速道路の名称を漢字で答えなさい。","a":"関越自動車道","kana":"かんえつじどうしゃどう","cat":"地理","sec":"A"},{"id":124,"q":"シリコンをはじめとする、電気を通したり通さなかったりする性質を持つ物質の名称を漢字で答えなさい。","a":"半導体","kana":"はんどうたい","cat":"地理","sec":"A"},{"id":125,"q":"ウナギの養殖が盛んな静岡県に位置する湖の名称を漢字で答えなさい。","a":"浜名湖","kana":"はまなこ","cat":"地理","sec":"A"},{"id":126,"q":"施設を使わず、自然の状態で農作物を栽培する方法の名称を漢字で答えなさい。","a":"露地栽培","kana":"ろじさいばい","cat":"地理","sec":"A"},{"id":127,"q":"天竜川を挟む2つの山脈のうち、南に位置する山脈の名称を漢字で答えなさい。","a":"赤石山脈","kana":"あかいしさんみゃく","cat":"地理","sec":"A"},{"id":128,"q":"2024年に世界文化遺産に登録された、金の採掘が長らく行われた新潟県の島の名称を漢字3字で答えなさい。","a":"佐渡島","kana":"さどがしま","cat":"地理","sec":"A"},{"id":129,"q":"木曽山脈と飛騨山脈の間を流れる河川の名称を漢字で答えなさい。","a":"木曽川","kana":"きそがわ","cat":"地理","sec":"A"},{"id":130,"q":"岡山県境と接する広島県第二の人口を誇る鉄鋼都市の名称を漢字で答えなさい。","a":"福山市","kana":"ふくやまし","cat":"地理","sec":"A"},{"id":131,"q":"セメント工業が盛んな埼玉県の都市名を漢字で答えなさい。","a":"秩父市","kana":"ちちぶし","cat":"地理","sec":"A"},{"id":132,"q":"筑紫平野などにかつてみられた、網目のような水路の名称をカタカナで答えなさい。","a":"クリーク","kana":"くりーく","cat":"地理","sec":"A"},{"id":133,"q":"農業以外でも収入を得ている農家の名称を漢字で答えなさい。","a":"兼業農家","kana":"けんぎょうのうか","cat":"地理","sec":"A"},{"id":134,"q":"北海道で最も水揚げ量が多い漁港の名称を漢字で答えなさい。","a":"釧路港","kana":"くしろこう","cat":"地理","sec":"A"},{"id":135,"q":"赤石山脈を水源に持ち、河口付近に牧ノ原が広がる河川の名称を漢字で答えなさい。","a":"大井川","kana":"おおいがわ","cat":"地理","sec":"A"},{"id":136,"q":"石油精製工場と石油化学工業がパイプなどで結ばれている仕組みの名称を答えなさい。","a":"石油化学コンビナート","kana":"せきゆかがくこんびなーと","cat":"地理","sec":"A"},{"id":137,"q":"神奈川県の南部に広がる湾の名称を漢字で答えなさい。","a":"相模湾","kana":"さがみわん","cat":"地理","sec":"A"},{"id":138,"q":"石油・石炭・天然ガスの総称を漢字4字で答えなさい。","a":"化石燃料","kana":"かせきねんりょう","cat":"地理","sec":"A"},{"id":139,"q":"北方領土で2番目に面積が大きく、江戸時代後期にゴローニン事件が起きた島の名称を漢字で答えなさい。","a":"国後島","kana":"くなしりとう","cat":"地理","sec":"A"},{"id":140,"q":"雪国の道路中央部に設置された、地下水を噴き出して雪を解かす装置の名称を答えなさい。","a":"消雪パイプ","kana":"しょうせつぱいぷ","cat":"地理","sec":"A"},{"id":141,"q":"佐賀県と福岡県の県境を流れる河川の名称を漢字で答えなさい。","a":"筑後川","kana":"ちくごがわ","cat":"地理","sec":"A"},{"id":142,"q":"国譲りの舞台にもなった神社が位置する、島根半島西部の都市の名称を漢字で答えなさい。","a":"出雲市","kana":"いずもし","cat":"地理","sec":"A"},{"id":143,"q":"大都市の周辺で行われている農業の名称を漢字で答えなさい。","a":"近郊農業","kana":"きんこうのうぎょう","cat":"地理","sec":"A"},{"id":144,"q":"イタイイタイ病が発生した河川の名称を漢字で答えなさい。","a":"神通川","kana":"じんづうがわ","cat":"地理","sec":"A"},{"id":145,"q":"会津盆地の東に位置する、東北地方で面積が最大の湖の名称を漢字で答えなさい。","a":"猪苗代湖","kana":"いなわしろこ","cat":"地理","sec":"A"},{"id":146,"q":"河口に酒田市が位置する、三大急流の1つである河川の名称を漢字で答えなさい。","a":"最上川","kana":"もがみがわ","cat":"地理","sec":"A"},{"id":147,"q":"い草の生産で有名な熊本県の平野の名称を漢字で答えなさい。","a":"八代平野","kana":"やつしろへいや","cat":"地理","sec":"A"},{"id":148,"q":"台風の被害を防ぐために、早い時期に収穫する米の名称を漢字で答えなさい。","a":"早場米","kana":"はやばまい","cat":"地理","sec":"A"},{"id":149,"q":"苫小牧市周辺に位置し、北海道の空の玄関口となっている空港の名称を漢字で答えなさい。","a":"新千歳空港","kana":"しんちとせくうこう","cat":"地理","sec":"A"},{"id":150,"q":"岡山県に位置する日本三名園の1つの名称を漢字で答えなさい。","a":"後楽園","kana":"こうらくえん","cat":"地理","sec":"A"},{"id":151,"q":"淡路島に次いで、瀬戸内海で2番目に面積の大きい島の名称を漢字で答えなさい。","a":"小豆島","kana":"しょうどしま","cat":"地理","sec":"A"},{"id":152,"q":"世界文化遺産である琉球王国の遺産群の中心である城の名称を漢字で答えなさい。","a":"首里城","kana":"しゅりじょう","cat":"地理","sec":"A"},{"id":153,"q":"山口県西部のカルスト地形が広がる場所の名称を漢字で答えなさい。","a":"秋吉台","kana":"あきよしだい","cat":"地理","sec":"A"},{"id":154,"q":"製糸とは繭（まゆ）から何をつくることをいうか、漢字で答えなさい。","a":"生糸（絹糸）","kana":"きいと","cat":"地理","sec":"A"},{"id":155,"q":"福岡・佐賀・長崎・熊本の4県に囲まれた、のりの養殖で有名な海の名称を漢字で答えなさい。","a":"有明海","kana":"ありあけかい","cat":"地理","sec":"A"},{"id":156,"q":"九州地方で県庁所在地を除いて人口が最も多い都市の名称を漢字で答えなさい。","a":"北九州市","kana":"きたきゅうしゅうし","cat":"地理","sec":"A"},{"id":157,"q":"京都に位置する寺院の名を冠した、伝統的工芸品に指定されている焼き物の名称を漢字で答えなさい。","a":"清水焼","kana":"きよみずやき","cat":"地理","sec":"A"},{"id":158,"q":"多くの電子部品を小さな基盤に組み込んだ電子回路の名称を漢字で答えなさい。","a":"集積回路","kana":"しゅうせきかいろ","cat":"地理","sec":"A"},{"id":159,"q":"食の安全面を考慮した、農薬や化学肥料を用いない農業の名称を漢字で答えなさい。","a":"有機農業","kana":"ゆうきのうぎょう","cat":"地理","sec":"A"},{"id":160,"q":"別名南部富士と呼ばれる山の名称を漢字で答えなさい。","a":"岩手山","kana":"いわてさん","cat":"地理","sec":"A"},{"id":161,"q":"リアス海岸が広がり、原子力発電所が林立する、福井県に位置する湾の名称を漢字で答えなさい。","a":"若狭湾","kana":"わかさわん","cat":"地理","sec":"A"},{"id":162,"q":"世界最大の流域面積を誇り、ブラジルや周辺諸国の熱帯雨林を流れる河川の名称を答えなさい。","a":"アマゾン川","kana":"あまぞんがわ","cat":"地理","sec":"A"},{"id":163,"q":"火山の中心部の大規模な窪地に水が溜まって形成された湖の名称を答えなさい。","a":"カルデラ湖","kana":"かるでらこ","cat":"地理","sec":"A"},{"id":164,"q":"宇宙センターなどが位置する鹿児島県の島の名称を漢字で答えなさい。","a":"種子島","kana":"たねがしま","cat":"地理","sec":"A"},{"id":165,"q":"日本の標準時子午線が通過する兵庫県の海沿いの都市名を漢字で答えなさい。","a":"明石市","kana":"あかしし","cat":"地理","sec":"A"},{"id":166,"q":"北九州市と下関市の間に存在する海峡の名称を漢字で答えなさい。","a":"関門海峡","kana":"かんもんかいきょう","cat":"地理","sec":"A"},{"id":167,"q":"八郎潟の西に位置する半島の名称を漢字で答えなさい。","a":"男鹿半島","kana":"おがはんとう","cat":"地理","sec":"A"},{"id":168,"q":"南東の湿った季節風の影響で、年間降水量が4000mmほどもある三重県の都市名を漢字で答えなさい。","a":"尾鷲市","kana":"おわせし","cat":"地理","sec":"A"},{"id":169,"q":"ほたて貝の養殖で有名な青森県の湾の名称を漢字で答えなさい。","a":"陸奥湾","kana":"むつわん","cat":"地理","sec":"A"},{"id":170,"q":"積乱雲が次々と発生し停滞し、長時間広い範囲で激しい雨が降る原因となるものを漢字で答えなさい。","a":"線状降水帯","kana":"せんじょうこうすいたい","cat":"地理","sec":"A"},{"id":171,"q":"広島県に位置する日本三景の1つの名称を答えなさい。","a":"（安芸の）宮島","kana":"あきのみやじま","cat":"地理","sec":"A"},{"id":172,"q":"稲作が盛んな上川盆地の中心都市の名称を漢字で答えなさい。","a":"旭川市","kana":"あさひかわし","cat":"地理","sec":"A"},{"id":173,"q":"1つの大企業を中心に発展した都市や町の名称を漢字で答えなさい。","a":"企業城下町","kana":"きぎょうじょうかまち","cat":"地理","sec":"A"},{"id":174,"q":"将棋駒の生産で有名な山形盆地に位置する都市の名称を漢字で答えなさい。","a":"天童市","kana":"てんどうし","cat":"地理","sec":"A"},{"id":175,"q":"東京都墨田区に位置する電波塔で、世界一の高さを誇る電波塔の名称を答えなさい。","a":"東京スカイツリー","kana":"とうきょうすかいつりー","cat":"地理","sec":"A"},{"id":176,"q":"工場排水などが原因でプランクトンが大量に発生し、海が赤く染まる現象の名称を漢字で答えなさい。","a":"赤潮","kana":"あかしお","cat":"地理","sec":"A"},{"id":177,"q":"第二水俣病が発生した、上流部を只見川と呼ぶ河川の名称を漢字で答えなさい。","a":"阿賀野川","kana":"あがのがわ","cat":"地理","sec":"A"},{"id":178,"q":"盛岡市・花巻市・平泉町・石巻市を南下する河川の名称を答えなさい。","a":"北上川","kana":"きたかみがわ","cat":"地理","sec":"A"},{"id":179,"q":"津軽ひば・秋田すぎとともに、天然の三大美林であるものの名称を答えなさい。","a":"木曽ひのき","kana":"きそひのき","cat":"地理","sec":"A"},{"id":180,"q":"群馬県下仁田町で生産されている工芸作物の名称をひらがなで答えなさい。","a":"こんにゃくいも","kana":"こんにゃくいも","cat":"地理","sec":"A"},{"id":181,"q":"木曽三川の流域に広がる平野の名称を漢字で答えなさい。","a":"濃尾平野","kana":"のうびへいや","cat":"地理","sec":"A"},{"id":182,"q":"産地から販売店まで、農作物を低い温度のまま輸送する仕組みの名称をカタカナで答えなさい。","a":"コールドチェーン","kana":"こーるどちぇーん","cat":"地理","sec":"A"},{"id":183,"q":"工場などで様々な食品や製品に加工される作物の名称を漢字で答えなさい。","a":"工芸作物","kana":"こうげいさくもつ","cat":"地理","sec":"A"},{"id":184,"q":"東京都から神奈川県・静岡県・愛知県と延びる高速道路の名称を漢字で答えなさい。","a":"東名高速道路","kana":"とうめいこうそくどうろ","cat":"地理","sec":"A"},{"id":185,"q":"伊万里焼とも呼ばれる、佐賀県で生産される焼き物の名称を漢字で答えなさい。","a":"有田焼","kana":"ありたやき","cat":"地理","sec":"A"},{"id":186,"q":"鳥取県に位置する大山の別名を漢字で答えなさい。","a":"伯耆富士","kana":"ほうきふじ","cat":"地理","sec":"A"},{"id":187,"q":"大隅半島と陸続きになっている、鹿児島湾に位置する火山の通称を漢字2字で答えなさい。","a":"桜島","kana":"さくらじま","cat":"地理","sec":"A"},{"id":188,"q":"1963年に日本初の原子力発電が行われた茨城県の村の名称を漢字で答えなさい。","a":"東海村","kana":"とうかいむら","cat":"地理","sec":"A"},{"id":189,"q":"1990年に大規模な噴火のあった雲仙普賢岳がそびえる半島の名称を漢字で答えなさい。","a":"島原半島","kana":"しまばらはんとう","cat":"地理","sec":"A"},{"id":190,"q":"真珠の養殖が盛んな三重県の半島の名称を漢字で答えなさい。","a":"志摩半島","kana":"しまはんとう","cat":"地理","sec":"A"},{"id":191,"q":"農家に様々な支援を行う団体の名称をアルファベット2字で答えなさい。","a":"JA","kana":"じぇいえー","cat":"地理","sec":"A"},{"id":192,"q":"観光の目玉ともなる、北海道のオホーツク海沿岸へ冬に流れ着くものの名称を漢字で答えなさい。","a":"流氷","kana":"りゅうひょう","cat":"地理","sec":"A"},{"id":193,"q":"他の都道府県と最も多く接している都道府県名を漢字で答えなさい。","a":"長野県","kana":"ながのけん","cat":"地理","sec":"A"},{"id":194,"q":"中心に弘前市が位置する平野の名称を漢字で答えなさい。","a":"津軽平野","kana":"つがるへいや","cat":"地理","sec":"A"},{"id":195,"q":"かつて多くの人材を輩出した松下村塾が位置した、山口県の都市名を漢字で答えなさい。","a":"萩市","kana":"はぎし","cat":"地理","sec":"A"},{"id":196,"q":"日本で最も長い高速道路の名称を漢字で答えなさい。","a":"東北自動車道","kana":"とうほくじどうしゃどう","cat":"地理","sec":"A"},{"id":197,"q":"九州新幹線の下りの終点である駅の名称を漢字で答えなさい。","a":"鹿児島中央駅","kana":"かごしまちゅうおうえき","cat":"地理","sec":"A"},{"id":198,"q":"北陸新幹線の下りの終点である駅の名称を漢字で答えなさい。","a":"敦賀駅","kana":"つるがえき","cat":"地理","sec":"A"},{"id":199,"q":"岩手県の東部を南北に走る高地の名称を漢字で答えなさい。","a":"北上高地","kana":"きたかみこうち","cat":"地理","sec":"A"},{"id":200,"q":"東北新幹線の下りの終点の名称を漢字で答えなさい。","a":"新青森駅","kana":"しんあおもりえき","cat":"地理","sec":"A"},{"id":201,"q":"豊臣秀吉が行った土地の測量のことを何というか、漢字4字で答えなさい。","a":"太閤検地","kana":"たいこうけんち","cat":"歴史","sec":"A"},{"id":202,"q":"日清戦争のきっかけとなった、朝鮮の農民による反乱の名称を漢字で答えなさい。","a":"甲午農民戦争","kana":"こうごのうみんせんそう","cat":"歴史","sec":"A"},{"id":203,"q":"九州北部の防衛に3年間あたる兵士の名称を漢字で答えなさい。","a":"防人","kana":"さきもり","cat":"歴史","sec":"A"},{"id":204,"q":"化政文化の頃、浮世絵師で風景画の『東海道五十三次』を描いた人物の姓名を漢字で答えなさい。","a":"歌川（安藤）広重","kana":"うたがわひろしげ","cat":"歴史","sec":"A"},{"id":205,"q":"天皇が引退し、上皇となった後にも実権を握る政治体制の名称を漢字で答えなさい。","a":"院政","kana":"いんせい","cat":"歴史","sec":"A"},{"id":206,"q":"3世紀ごろの日本の様子を記した中国の歴史書の名称を漢字で答えなさい。","a":"『魏志』倭人伝","kana":"ぎしわじんでん","cat":"歴史","sec":"A"},{"id":207,"q":"室町幕府の初代将軍の姓名を漢字で答えなさい。","a":"足利尊氏","kana":"あしかがたかうじ","cat":"歴史","sec":"A"},{"id":208,"q":"江戸幕府の8代将軍が行った政治改革の名称を答えなさい。","a":"享保の改革","kana":"きょうほうのかいかく","cat":"歴史","sec":"A"},{"id":209,"q":"弥生時代、収穫した稲を貯める倉庫の名称を漢字で答えなさい。","a":"高床倉庫","kana":"たかゆかそうこ","cat":"歴史","sec":"A"},{"id":210,"q":"1世紀ごろの日本の様子を記した中国の歴史書の名称を漢字で答えなさい。","a":"『後漢書』東夷伝","kana":"ごかんじょとういでん","cat":"歴史","sec":"A"},{"id":211,"q":"明治時代に東京都で列車の車窓から貝塚を発見したお雇い外国人の名前を答えなさい。","a":"（エドワード・）モース","kana":"もーす","cat":"歴史","sec":"A"},{"id":212,"q":"1872年に日本で初めて開通した鉄道はどことどこの間を結んだか、双方を漢字で答えなさい。","a":"新橋、横浜","kana":"しんばし、よこはま","cat":"歴史","sec":"A"},{"id":213,"q":"明治時代に「坊っちゃん」「それから」などを著した人物の姓名を漢字で答えなさい。","a":"夏目漱石","kana":"なつめそうせき","cat":"歴史","sec":"A"},{"id":214,"q":"1560年に織田信長が今川義元を倒した戦いの名称を答えなさい。","a":"桶狭間の戦い","kana":"おけはざまのたたかい","cat":"歴史","sec":"A"},{"id":215,"q":"694年に持統天皇によって移された都の名称を漢字で答えなさい。","a":"藤原京","kana":"ふじわらきょう","cat":"歴史","sec":"A"},{"id":216,"q":"1923年9月1日に関東地方で発生した大災害の名称を漢字で答えなさい。","a":"関東大震災","kana":"かんとうだいしんさい","cat":"歴史","sec":"A"},{"id":217,"q":"1615年に江戸幕府の2代将軍が定めた大名の決まりの名称を漢字で答えなさい。","a":"武家諸法度","kana":"ぶけしょはっと","cat":"歴史","sec":"A"},{"id":218,"q":"幕末に開国した直後の最大の貿易相手国名を答えなさい。","a":"イギリス","kana":"いぎりす","cat":"歴史","sec":"A"},{"id":219,"q":"1947年に労働条件の最低基準などを定めた法律の名称を漢字で答えなさい。","a":"労働基準法","kana":"ろうどうきじゅんほう","cat":"歴史","sec":"A"},{"id":220,"q":"岩倉使節団に参加し、後に紀尾井坂で暗殺された薩摩藩出身の人物の姓名を漢字で答えなさい。","a":"大久保利通","kana":"おおくぼとしみち","cat":"歴史","sec":"A"},{"id":221,"q":"1641年に長崎の出島に商館が移された国の名称を答えなさい。","a":"オランダ","kana":"おらんだ","cat":"歴史","sec":"A"},{"id":222,"q":"寛政の改革によって、幕府の学問所で唯一講義されていた儒学の名称を漢字で答えなさい。","a":"朱子学","kana":"しゅしがく","cat":"歴史","sec":"A"},{"id":223,"q":"奥州藤原氏が建立した、浄土教建築の代表で世界文化遺産に登録された建物の名称を漢字6字で答えなさい。","a":"中尊寺金色堂","kana":"ちゅうそんじこんじきどう","cat":"歴史","sec":"A"},{"id":224,"q":"1576年に織田信長が琵琶湖のほとりに築いた城の名称を漢字で答えなさい。","a":"安土城","kana":"あづちじょう","cat":"歴史","sec":"A"},{"id":225,"q":"岩倉使節団とともにアメリカにわたり、後に大学をつくった女子留学生の姓名を漢字で答えなさい。","a":"津田梅子","kana":"つだうめこ","cat":"歴史","sec":"A"},{"id":226,"q":"源頼朝の妻で、後に尼将軍と呼ばれた人物の姓名を漢字で答えなさい。","a":"北条政子","kana":"ほうじょうまさこ","cat":"歴史","sec":"A"},{"id":227,"q":"1167年に平清盛が武士として初めて就いた役職の名称を漢字で答えなさい。","a":"太政大臣","kana":"だいじょうだいじん","cat":"歴史","sec":"A"},{"id":228,"q":"1871年に不平等条約の改正を目的に欧米に派遣された使節団の団長の姓名を漢字で答えなさい。","a":"岩倉具視","kana":"いわくらともみ","cat":"歴史","sec":"A"},{"id":229,"q":"1792年に根室に漂流民を連れて来航し、日本の開国と通商を求めてきたロシア人の名前を答えなさい。","a":"ラクスマン","kana":"らくすまん","cat":"歴史","sec":"A"},{"id":230,"q":"化政文化の頃、浮世絵師で風景画の『富嶽三十六景』を描いた人物の姓名を漢字で答えなさい。","a":"葛飾北斎","kana":"かつしかほくさい","cat":"歴史","sec":"A"},{"id":231,"q":"江戸幕府の3代将軍が定めた、大名が一年おきに国元と江戸を行き来する制度の名称を漢字で答えなさい。","a":"参勤交代","kana":"さんきんこうたい","cat":"歴史","sec":"A"},{"id":232,"q":"1871年に全国の藩を廃止して代わりに府や県を置いた政策の名称を漢字で答えなさい。","a":"廃藩置県","kana":"はいはんちけん","cat":"歴史","sec":"A"},{"id":233,"q":"鎌倉時代後期に兼好法師が記した随筆の名称を漢字で答えなさい。","a":"徒然草","kana":"つれづれぐさ","cat":"歴史","sec":"A"},{"id":234,"q":"中津藩の出身で明治時代に『学問のすゝめ』を著した人物の姓名を漢字で答えなさい。","a":"福沢諭吉（福澤諭吉）","kana":"ふくざわゆきち","cat":"歴史","sec":"A"},{"id":235,"q":"江戸幕府で臨時に置かれる最高職の名称を漢字で答えなさい。","a":"大老","kana":"たいろう","cat":"歴史","sec":"A"},{"id":236,"q":"鎌倉幕府を成立した人物の弟で、壇ノ浦の戦いで平家を滅亡させた人物の姓名を漢字で答えなさい。","a":"源義経","kana":"みなもとのよしつね","cat":"歴史","sec":"A"},{"id":237,"q":"1877年に西郷隆盛が起こした、士族による最大の反乱の名称を漢字で答えなさい。","a":"西南戦争","kana":"せいなんせんそう","cat":"歴史","sec":"A"},{"id":238,"q":"大阪府堺市に位置する世界最大級の前方後円墳の名称を漢字で答えなさい。","a":"大仙（大山）古墳","kana":"だいせんこふん","cat":"歴史","sec":"A"},{"id":239,"q":"紀元前5世紀頃、インドの釈迦によって開かれた宗教の名称を漢字で答えなさい。","a":"仏教","kana":"ぶっきょう","cat":"歴史","sec":"A"},{"id":240,"q":"1639年に日本への来航が禁止された国の名称を答えなさい。","a":"ポルトガル","kana":"ぽるとがる","cat":"歴史","sec":"A"},{"id":241,"q":"東山に銀閣を造った、室町幕府の8代将軍の姓名を漢字で答えなさい。","a":"足利義政","kana":"あしかがよしまさ","cat":"歴史","sec":"A"},{"id":242,"q":"江戸幕府の8代将軍が行った、大名に米を納めさせる代わりに参勤交代を緩める制度の名称を答えなさい。","a":"上米の制","kana":"あげまいのせい","cat":"歴史","sec":"A"},{"id":243,"q":"オランダ語の解剖書を翻訳した顛末を『蘭学事始』にまとめた小浜藩の医者の姓名を漢字で答えなさい。","a":"杉田玄白","kana":"すぎたげんぱく","cat":"歴史","sec":"A"},{"id":244,"q":"江戸幕府5代将軍の頃に栄えた、大阪・京都中心の町人文化の名称を漢字で答えなさい。","a":"元禄文化","kana":"げんろくぶんか","cat":"歴史","sec":"A"},{"id":245,"q":"運慶・快慶によって東大寺南大門に造られた彫刻の名称を漢字5字で答えなさい。","a":"金剛力士像","kana":"こんごうりきしぞう","cat":"歴史","sec":"A"},{"id":246,"q":"1919年のパリ講和会議に日本の全権として参加した首相経験者の姓名を漢字で答えなさい。","a":"西園寺公望","kana":"さいおんじきんもち","cat":"歴史","sec":"A"},{"id":247,"q":"江戸幕府の8代将軍が定めた、裁判の基準となる法令の名称を漢字で答えなさい。","a":"公事方御定書","kana":"くじかたおさだめがき","cat":"歴史","sec":"A"},{"id":248,"q":"明治時代初期に建設された、製糸技術を各地に広める役割を持った官営工場の名称を漢字で答えなさい。","a":"富岡製糸場","kana":"とみおかせいしじょう","cat":"歴史","sec":"A"},{"id":249,"q":"現在の早稲田大学のもととなる東京専門学校を設立した人物の姓名を漢字で答えなさい。","a":"大隈重信","kana":"おおくましげのぶ","cat":"歴史","sec":"A"},{"id":250,"q":"不足する口分田を補うために723年に出された法令の名称を答えなさい。","a":"三世一身の法","kana":"さんぜいっしんのほう","cat":"歴史","sec":"A"},{"id":251,"q":"1873年に明治政府によって行われた、地価の3%を税金として納めることになった改革の名称を漢字で答えなさい。","a":"地租改正","kana":"ちそかいせい","cat":"歴史","sec":"A"},{"id":252,"q":"「生類憐みの令」を発した江戸幕府の5代将軍の姓名を漢字で答えなさい。","a":"徳川綱吉","kana":"とくがわつなよし","cat":"歴史","sec":"A"},{"id":253,"q":"江戸幕府11代将軍の頃に栄えた、江戸中心の町人文化の名称を漢字で答えなさい。","a":"化政文化","kana":"かせいぶんか","cat":"歴史","sec":"A"},{"id":254,"q":"鎌倉幕府が御家人の領地を認めて保護したり、手柄に応じて新たな領地を与えたりしたことを漢字2字で答えなさい。","a":"御恩","kana":"ごおん","cat":"歴史","sec":"A"},{"id":255,"q":"おもに女性の間で使われていたかな文字で著した『土佐日記』の作者であった男性の姓名を漢字で答えなさい。","a":"紀貫之","kana":"きのつらゆき","cat":"歴史","sec":"A"},{"id":256,"q":"律令制において、口分田における収穫の3%を地方に納める税の名称を漢字で答えなさい。","a":"租","kana":"そ","cat":"歴史","sec":"A"},{"id":257,"q":"奈良時代に栄え、唐の影響を受けた仏教文化の名称を漢字で答えなさい。","a":"天平文化","kana":"てんぴょうぶんか","cat":"歴史","sec":"A"},{"id":258,"q":"603年に制定された、家柄に関係なく、能力のある人物を登用する仕組みの名称を漢字で答えなさい。","a":"冠位十二階","kana":"かんいじゅうにかい","cat":"歴史","sec":"A"},{"id":259,"q":"日本へ仏教や儒教を伝えた、4世紀半ばに朝鮮半島で成立した国の名称を漢字で答えなさい。","a":"百済","kana":"くだら","cat":"歴史","sec":"A"},{"id":260,"q":"自然の変化などを鋭い感覚で表現した『枕草子』という随筆を著した人物の名前を漢字で答えなさい。","a":"清少納言","kana":"せいしょうなごん","cat":"歴史","sec":"A"},{"id":261,"q":"戦後連合国軍最高司令官として来日し、日本の民主化政策を推し進めた人物の名前を答えなさい。","a":"（ダグラス・）マッカーサー","kana":"まっかーさー","cat":"歴史","sec":"A"},{"id":262,"q":"天皇が幼い時や女性の時などに、天皇の政治を補佐する役職の名称を漢字で答えなさい。","a":"摂政","kana":"せっしょう","cat":"歴史","sec":"A"},{"id":263,"q":"1932年に五・一五事件で暗殺された首相の姓名を漢字で答えなさい。","a":"犬養毅","kana":"いぬかいつよし","cat":"歴史","sec":"A"},{"id":264,"q":"壬申の乱で勝利した大海人皇子は何天皇として即位したか、漢字で答えなさい。","a":"天武天皇","kana":"てんむてんのう","cat":"歴史","sec":"A"},{"id":265,"q":"10世紀半ば、自ら新皇と名乗り、関東一帯で反乱を起こした下総国の豪族の姓名を漢字で答えなさい。","a":"平将門","kana":"たいらのまさかど","cat":"歴史","sec":"A"},{"id":266,"q":"1467年将軍家や守護大名の跡目争いが原因で起こった戦いの名称を答えなさい。","a":"応仁の乱","kana":"おうにんのらん","cat":"歴史","sec":"A"},{"id":267,"q":"1950年に東アジアで起きた冷戦の代理戦争である戦いの名称を漢字で答えなさい。","a":"朝鮮戦争","kana":"ちょうせんせんそう","cat":"歴史","sec":"A"},{"id":268,"q":"712年に完成した日本最古の歴史書の名称を漢字で答えなさい。","a":"古事記","kana":"こじき","cat":"歴史","sec":"A"},{"id":269,"q":"開墾した田の永久所有を認めたことで誕生した私有地の名称を漢字で答えなさい。","a":"荘園","kana":"しょうえん","cat":"歴史","sec":"A"},{"id":270,"q":"672年に天智天皇の後継者をめぐって、大友皇子と大海人皇子が争った戦いの名称を答えなさい。","a":"壬申の乱","kana":"じんしんのらん","cat":"歴史","sec":"A"},{"id":271,"q":"室町幕府の3代将軍が北山に造った別荘の名称を漢字2字で答えなさい。","a":"金閣","kana":"きんかく","cat":"歴史","sec":"A"},{"id":272,"q":"1925年に社会主義運動を取り締まるために出された法律の名称を漢字で答えなさい。","a":"治安維持法","kana":"ちあんいじほう","cat":"歴史","sec":"A"},{"id":273,"q":"俳諧を大成し『おくのほそ道』などの作品を残した人物の姓名を漢字で答えなさい。","a":"松尾芭蕉","kana":"まつおばしょう","cat":"歴史","sec":"A"},{"id":274,"q":"1624年に日本への来航が禁止された国の名称を答えなさい。","a":"スペイン","kana":"すぺいん","cat":"歴史","sec":"A"},{"id":275,"q":"743年、切り開いた田の永久所有を認めた法令の名称を漢字で答えなさい。","a":"墾田永年私財法","kana":"こんでんえいねんしざいほう","cat":"歴史","sec":"A"},{"id":276,"q":"589年に中国を統一した王朝名を漢字で答えなさい。","a":"隋","kana":"ずい","cat":"歴史","sec":"A"},{"id":277,"q":"老中水野忠邦によって、物価安定のために解散させられた組織の名称を漢字で答えなさい。","a":"株仲間","kana":"かぶなかま","cat":"歴史","sec":"A"},{"id":278,"q":"4世紀から6世紀、中国や朝鮮半島から日本に渡り、文化や技術を伝えた人々の名称を漢字で答えなさい。","a":"渡来人","kana":"とらいじん","cat":"歴史","sec":"A"},{"id":279,"q":"源頼朝が弟の義経を捕らえることを口実にして、全国に設置した役職を2つ漢字で答えなさい。","a":"守護、地頭","kana":"しゅご、じとう","cat":"歴史","sec":"A"},{"id":280,"q":"銀閣の東求堂でみられる和風建築の様式の名称を漢字で答えなさい。","a":"書院造","kana":"しょいんづくり","cat":"歴史","sec":"A"},{"id":281,"q":"1854年江戸幕府とアメリカの間で結ばれた条約の名称を漢字で答えなさい。","a":"日米和親条約","kana":"にちべいわしんじょうやく","cat":"歴史","sec":"A"},{"id":282,"q":"1956年に日本が国際連合に加盟したときの内閣総理大臣の姓名を漢字で答えなさい。","a":"鳩山一郎","kana":"はとやまいちろう","cat":"歴史","sec":"A"},{"id":283,"q":"618年に成立した中国の王朝名を漢字で答えなさい。","a":"唐","kana":"とう","cat":"歴史","sec":"A"},{"id":284,"q":"1428年に近江の馬借や農民が徳政令を求めて起こした一揆の名称を答えなさい。","a":"正長の土一揆(正長の徳政一揆)","kana":"しょうちょうのつちいっき","cat":"歴史","sec":"A"},{"id":285,"q":"紀元前1世紀ころの日本の様子を記した中国の歴史書の名称を漢字で答えなさい。","a":"『漢書』地理志","kana":"かんじょちりし","cat":"歴史","sec":"A"},{"id":286,"q":"大仏づくりに尽力し、僧としての最高位を与えられた人物の名称を漢字で答えなさい。","a":"行基","kana":"ぎょうき","cat":"歴史","sec":"A"},{"id":287,"q":"1951年に結ばれ、1960年に改定された条約の名称を漢字8字で答えなさい。","a":"日米安全保障条約","kana":"にちべいあんぜんほしょうじょうやく","cat":"歴史","sec":"A"},{"id":288,"q":"1159年に平清盛と源義朝の対立によって引き起こされた戦乱の名称を答えなさい。","a":"平治の乱","kana":"へいじのらん","cat":"歴史","sec":"A"},{"id":289,"q":"室町幕府において将軍を補佐した役職の名称を漢字で答えなさい。","a":"管領","kana":"かんれい","cat":"歴史","sec":"A"},{"id":290,"q":"4世紀半ばに成立し、676年に朝鮮半島の大部分を統一した国の名称を漢字で答えなさい。","a":"新羅","kana":"しらぎ","cat":"歴史","sec":"A"},{"id":291,"q":"1919年に第一次世界大戦が終了した際にパリで結ばれた条約の名称を答えなさい。","a":"ベルサイユ条約","kana":"べるさいゆじょうやく","cat":"歴史","sec":"A"},{"id":292,"q":"推古天皇の摂政を務め、革新的な政策を実行した人物の名称を漢字で答えなさい。","a":"聖徳太子（厩戸皇子）","kana":"しょうとくたいし","cat":"歴史","sec":"A"},{"id":293,"q":"堺の元商人で茶道を大成した人物の姓名を漢字で答えなさい。","a":"千利休","kana":"せんのりきゅう","cat":"歴史","sec":"A"},{"id":294,"q":"1858年江戸幕府とアメリカとの間で結ばれた条約の名称を漢字で答えなさい。","a":"日米修好通商条約","kana":"にちべいしゅうこうつうしょうじょうやく","cat":"歴史","sec":"A"},{"id":295,"q":"1837年に大阪で起こった、幕府の元役人が中心となった反乱の名称を答えなさい。","a":"大塩平八郎の乱","kana":"おおしおへいはちろうのらん","cat":"歴史","sec":"A"},{"id":296,"q":"豊臣秀吉による朝鮮侵略の2回目の戦いの名称を答えなさい。","a":"慶長の役","kana":"けいちょうのえき","cat":"歴史","sec":"A"},{"id":297,"q":"弥生時代の水田跡が残されている静岡県の遺跡の名称を漢字で答えなさい。","a":"登呂遺跡","kana":"とろいせき","cat":"歴史","sec":"A"},{"id":298,"q":"明治時代のスローガンで、国の経済力を高めて強い軍隊を持つことを漢字で答えなさい。","a":"富国強兵","kana":"ふこくきょうへい","cat":"歴史","sec":"A"},{"id":299,"q":"佐賀県に位置する、環濠集落が有名な弥生時代の遺跡の名称を6字で答えなさい。","a":"吉野ヶ里遺跡","kana":"よしのがりいせき","cat":"歴史","sec":"A"},{"id":300,"q":"御家人が鎌倉や京都の警備につき、戦いが起これば命がけで戦うことを漢字2字で答えなさい。","a":"奉公","kana":"ほうこう","cat":"歴史","sec":"A"},{"id":301,"q":"大型の竪穴式住居が発掘され、世界文化遺産に登録された青森市の遺跡の名称を漢字で答えなさい。","a":"三内丸山遺跡","kana":"さんないまるやまいせき","cat":"歴史","sec":"A"},{"id":302,"q":"1918年に日本で最初の本格的な政党内閣を組織し、平民宰相と呼ばれた人物の姓名を漢字で答えなさい。","a":"原敬","kana":"はらたかし","cat":"歴史","sec":"A"},{"id":303,"q":"長崎郊外に鳴滝塾を開設し、西洋医学の教育を行ったドイツ人医師の名前を答えなさい。","a":"シーボルト","kana":"しーぼると","cat":"歴史","sec":"A"},{"id":304,"q":"戦後、政府が強制的に買い上げた地主の農地を小作人に安く売り渡した政策の名称を漢字4字で答えなさい。","a":"農地改革","kana":"のうちかいかく","cat":"歴史","sec":"A"},{"id":305,"q":"三国干渉で日本が清に返還した半島の名称を漢字で答えなさい。","a":"遼東半島","kana":"りゃおとんはんとう","cat":"歴史","sec":"A"},{"id":306,"q":"後醍醐天皇が行った天皇親政の名称を答えなさい。","a":"建武の新政","kana":"けんむのしんせい","cat":"歴史","sec":"A"},{"id":307,"q":"1965年日韓基本条約、1972年沖縄返還等に尽力した総理大臣の姓名を漢字で答えなさい。","a":"佐藤栄作","kana":"さとうえいさく","cat":"歴史","sec":"A"},{"id":308,"q":"南下するロシアに対抗するため、1902年に日本が同盟を結んだ国の名称を答えなさい。","a":"イギリス","kana":"いぎりす","cat":"歴史","sec":"A"},{"id":309,"q":"朝鮮戦争が起こった際に日本国内の治安を守るために発足した組織名を漢字5字で答えなさい。","a":"警察予備隊","kana":"けいさつよびたい","cat":"歴史","sec":"A"},{"id":310,"q":"1575年に織田信長・徳川家康の連合軍が武田勝頼を倒した戦いの名称を答えなさい。","a":"長篠の戦い","kana":"ながしののたたかい","cat":"歴史","sec":"A"},{"id":311,"q":"1853年浦賀に来航し開国を要求したアメリカ人の名前を答えなさい。","a":"（マシュー・）ペリー","kana":"ぺりー","cat":"歴史","sec":"A"},{"id":312,"q":"607年に遣隋使として中国に遣わされた人物の姓名を漢字で答えなさい。","a":"小野妹子","kana":"おののいもこ","cat":"歴史","sec":"A"},{"id":313,"q":"708年に、武蔵国秩父で発掘された銅などを用いて鋳造された貨幣の名称を漢字で答えなさい。","a":"和同開珎","kana":"わどうかいちん","cat":"歴史","sec":"A"},{"id":314,"q":"モリソン号事件で幕府を非難した、医者と蘭学者の二刀流であった人物の姓名を漢字で答えなさい。","a":"高野長英","kana":"たかのちょうえい","cat":"歴史","sec":"A"},{"id":315,"q":"関ヶ原の戦いのころから徳川氏に従った大名の名称を漢字で答えなさい。","a":"外様大名","kana":"とざまだいみょう","cat":"歴史","sec":"A"},{"id":316,"q":"江戸時代に発見された、1世紀ごろ中国から贈られた金印に刻まれていた文字を漢字で答えなさい。","a":"漢委奴国王","kana":"かんのわのなのこくおう","cat":"歴史","sec":"A"},{"id":317,"q":"法華宗を開いた僧の名前を漢字で答えなさい。","a":"日蓮","kana":"にちれん","cat":"歴史","sec":"A"},{"id":318,"q":"黄熱病を研究し、自身も黄熱病が原因で亡くなった人物の姓名を漢字で答えなさい。","a":"野口英世","kana":"のぐちひでよ","cat":"歴史","sec":"A"},{"id":319,"q":"座の特権を廃止し、市場の税を免除した織田信長の政策の名称を漢字4字で答えなさい。","a":"楽市・楽座","kana":"らくいちらくざ","cat":"歴史","sec":"A"},{"id":320,"q":"1156年に崇徳上皇と後白河天皇の対立によって引き起こされた戦乱の名称を答えなさい。","a":"保元の乱","kana":"ほうげんのらん","cat":"歴史","sec":"A"},{"id":321,"q":"奈良時代末に実権を握り、自ら天皇となろうと野望を抱いた僧の名称を漢字で答えなさい。","a":"道鏡","kana":"どうきょう","cat":"歴史","sec":"A"},{"id":322,"q":"江戸幕府の8代将軍の政策をきっかけに盛んになった、西洋の学問の名称を漢字で答えなさい。","a":"蘭学","kana":"らんがく","cat":"歴史","sec":"A"},{"id":323,"q":"1860年に江戸幕府の大老が水戸藩の浪人によって江戸城外で暗殺された事件の名称を答えなさい。","a":"桜田門外の変","kana":"さくらだもんがいのへん","cat":"歴史","sec":"A"},{"id":324,"q":"東大寺に設置された、聖武天皇の遺品が納められた建物の名称を漢字で答えなさい。","a":"正倉院","kana":"しょうそういん","cat":"歴史","sec":"A"},{"id":325,"q":"関ヶ原の戦い以前から徳川氏に従っていた大名の名称を漢字で答えなさい。","a":"譜代大名","kana":"ふだいだいみょう","cat":"歴史","sec":"A"},{"id":326,"q":"1854年江戸幕府とアメリカの間で結ばれた条約で開港された港は函館とどこであるか、漢字で答えなさい。","a":"下田","kana":"しもだ","cat":"歴史","sec":"A"},{"id":327,"q":"江戸幕府の政治全般を司る常駐の最高職の名称を漢字で答えなさい。","a":"老中","kana":"ろうじゅう","cat":"歴史","sec":"A"},{"id":328,"q":"源頼朝が挙兵した場所を、当時の国名で漢字で答えなさい。","a":"伊豆（国）","kana":"いず","cat":"歴史","sec":"A"},{"id":329,"q":"本能寺の変で織田信長を自害に追い込んだ武将の姓名を漢字で答えなさい。","a":"明智光秀","kana":"あけちみつひで","cat":"歴史","sec":"A"},{"id":330,"q":"日本で最初の女性天皇の名前を漢字で答えなさい。","a":"推古天皇","kana":"すいこてんのう","cat":"歴史","sec":"A"},{"id":331,"q":"1956年に結ばれた日ソ共同宣言の際の総理大臣の姓名を漢字で答えなさい。","a":"鳩山一郎","kana":"はとやまいちろう","cat":"歴史","sec":"A"},{"id":332,"q":"藤原京に都が置かれていたころ鋳造された、現時点で日本最古といわれている貨幣の名称を漢字で答えなさい。","a":"富本銭","kana":"ふほんせん","cat":"歴史","sec":"A"},{"id":333,"q":"1488年に加賀の浄土真宗の信徒が起こした一揆の名称を答えなさい。","a":"加賀の一向一揆","kana":"かがのいっこういっき","cat":"歴史","sec":"A"},{"id":334,"q":"江戸時代に薩摩藩によって征服された国の名称を漢字で答えなさい。","a":"琉球王国","kana":"りゅうきゅうおうこく","cat":"歴史","sec":"A"},{"id":335,"q":"オランダ語の解剖書『ターヘル・アナトミア』を翻訳して著された書物の名称を漢字で答えなさい。","a":"解体新書","kana":"かいたいしんしょ","cat":"歴史","sec":"A"},{"id":336,"q":"9世紀半ば以降、唐の文化を吸収し、日本の風土に合わせて醸成した文化の名称を漢字で答えなさい。","a":"国風文化","kana":"こくふうぶんか","cat":"歴史","sec":"A"},{"id":337,"q":"1919年に中国で起こった、二十一か条の要求やパリ講和会議の内容に抗議する出来事の名称を漢字で答えなさい。","a":"五・四運動","kana":"ごしうんどう","cat":"歴史","sec":"A"},{"id":338,"q":"朝鮮戦争でアメリカ軍からの大量発注を受けて起こった好景気の名称を漢字で答えなさい。","a":"特需景気","kana":"とくじゅけいき","cat":"歴史","sec":"A"},{"id":339,"q":"白村江の戦いの後に、中大兄皇子が都を移した場所を漢字で答えなさい。","a":"大津","kana":"おおつ","cat":"歴史","sec":"A"},{"id":340,"q":"縄文時代に貝がらや壊れた土器・石器などを捨てた場所の名称を漢字で答えなさい。","a":"貝塚","kana":"かいづか","cat":"歴史","sec":"A"},{"id":341,"q":"鑑真が平城京内に建立した寺院の名称を漢字で答えなさい。","a":"唐招提寺","kana":"とうしょうだいじ","cat":"歴史","sec":"A"},{"id":342,"q":"米商人の買い占めや売り惜しみが原因で1918年に起こった出来事の名称を漢字で答えなさい。","a":"米騒動","kana":"こめそうどう","cat":"歴史","sec":"A"},{"id":343,"q":"3世紀頃、日本から中国に使いを送った国の名称を漢字で答えなさい。","a":"邪馬台国","kana":"やまたいこく","cat":"歴史","sec":"A"},{"id":344,"q":"承久の乱の後に設置された、朝廷や西国の御家人を監視する役所の名称を漢字で答えなさい。","a":"六波羅探題","kana":"ろくはらたんだい","cat":"歴史","sec":"A"},{"id":345,"q":"1867年に江戸幕府の15代将軍が政権を朝廷に返還した出来事の名称を漢字で答えなさい。","a":"大政奉還","kana":"たいせいほうかん","cat":"歴史","sec":"A"},{"id":346,"q":"鎌倉時代に一遍が開いた宗派の名称を漢字で答えなさい。","a":"時宗","kana":"じしゅう","cat":"歴史","sec":"A"},{"id":347,"q":"豊臣秀吉が築いた大阪城の場所に以前存在していた建造物の名称を漢字5字で答えなさい。","a":"石山本願寺","kana":"いしやまほんがんじ","cat":"歴史","sec":"A"},{"id":348,"q":"鎌倉時代に道元が開いた宗派の名称を漢字で答えなさい。","a":"曹洞宗","kana":"そうとうしゅう","cat":"歴史","sec":"A"},{"id":349,"q":"藤原不比等を中心として、701年に完成された律令の名称を漢字で答えなさい。","a":"大宝律令","kana":"たいほうりつりょう","cat":"歴史","sec":"A"},{"id":350,"q":"1858年江戸幕府とアメリカが条約を結んだ際の大老の姓名を漢字で答えなさい。","a":"井伊直弼","kana":"いいなおすけ","cat":"歴史","sec":"A"},{"id":351,"q":"多くの寺院が建立された、日本初の仏教文化の名称を漢字で答えなさい。","a":"飛鳥文化","kana":"あすかぶんか","cat":"歴史","sec":"A"},{"id":352,"q":"徳川吉宗の孫に当たり、1787年から政治改革を行った人物の姓名を漢字で答えなさい。","a":"松平定信","kana":"まつだいらさだのぶ","cat":"歴史","sec":"A"},{"id":353,"q":"1868年明治天皇が神々に誓うという形で発表した新しい政治の方針を何というか、答えなさい。","a":"五箇条の御誓文","kana":"ごかじょうのごせいもん","cat":"歴史","sec":"A"},{"id":354,"q":"江戸幕府の3代将軍で日本の鎖国を推進した人物の姓名を漢字で答えなさい。","a":"徳川家光","kana":"とくがわいえみつ","cat":"歴史","sec":"A"},{"id":355,"q":"670年、天智天皇によって全国規模で初めて作成されたものを漢字2字で答えなさい。","a":"戸籍","kana":"こせき","cat":"歴史","sec":"A"},{"id":356,"q":"1869年に各藩の藩主に領地と領民を天皇に返還させた政策の名称を漢字で答えなさい。","a":"版籍奉還","kana":"はんせきほうかん","cat":"歴史","sec":"A"},{"id":357,"q":"720年に完成した歴史書の名称を漢字で答えなさい。","a":"日本書紀","kana":"にほんしょき","cat":"歴史","sec":"A"},{"id":358,"q":"1825年に他国の船が近づいたら攻撃するように江戸幕府が命じた法令の名称を漢字で答えなさい。","a":"異国船(外国船)打払令","kana":"いこくせんうちはらいれい","cat":"歴史","sec":"A"},{"id":359,"q":"イギリスと交渉し、領事裁判権の廃止を実現した外務大臣の姓名を漢字で答えなさい。","a":"陸奥宗光","kana":"むつむねみつ","cat":"歴史","sec":"A"},{"id":360,"q":"聖徳太子が制定した、役人の心構えを示した法令の名称を漢字で答えなさい。","a":"憲法十七条","kana":"けんぽうじゅうしちじょう","cat":"歴史","sec":"A"},{"id":361,"q":"1185年に瀬戸内海で繰り広げられた、平氏が滅亡することになった戦いの名称を答えなさい。","a":"壇ノ浦の戦い","kana":"だんのうらのたたかい","cat":"歴史","sec":"A"},{"id":362,"q":"元軍が日本に攻めてきたときの鎌倉幕府の執権の姓名を漢字で答えなさい。","a":"北条時宗","kana":"ほうじょうときむね","cat":"歴史","sec":"A"},{"id":363,"q":"西郷隆盛らが唱えた、武力を用いてでも朝鮮を開国させようとする主張の名称を漢字で答えなさい。","a":"征韓論","kana":"せいかんろん","cat":"歴史","sec":"A"},{"id":364,"q":"江戸幕府の8代将軍が設置した、庶民の意見を聞くために設置したものの名称を漢字で答えなさい。","a":"目安箱","kana":"めやすばこ","cat":"歴史","sec":"A"},{"id":365,"q":"親鸞が開いた浄土真宗の別称を漢字3字で答えなさい。","a":"一向宗","kana":"いっこうしゅう","cat":"歴史","sec":"A"},{"id":366,"q":"自由民権運動を先導し、1881年に自由党を結成した土佐藩出身の人物の姓名を漢字で答えなさい。","a":"板垣退助","kana":"いたがきたいすけ","cat":"歴史","sec":"A"},{"id":367,"q":"江戸時代に将軍の代替わりごとに隣国から訪れた使者の名称を漢字で答えなさい。","a":"朝鮮通信使","kana":"ちょうせんつうしんし","cat":"歴史","sec":"A"},{"id":368,"q":"刀狩によって身分が固定された状態を漢字4字で答えなさい。","a":"兵農分離","kana":"へいのうぶんり","cat":"歴史","sec":"A"},{"id":369,"q":"明治時代に開かれた帝国議会を構成していた2つの議院は衆議院と何であるか、漢字で答えなさい。","a":"貴族院","kana":"きぞくいん","cat":"歴史","sec":"A"},{"id":370,"q":"1950年代後半に普及した「三種の神器」とは、電気洗濯機と電気冷蔵庫とあと1つは何かを5字で答えなさい。","a":"白黒テレビ","kana":"しろくろてれび","cat":"歴史","sec":"A"},{"id":371,"q":"室町時代の後期に水墨画を大成した人物の名前を漢字で答えなさい。","a":"雪舟","kana":"せっしゅう","cat":"歴史","sec":"A"},{"id":372,"q":"聖徳太子によって建立された、世界最古の木造建築といわれる寺院の名称を漢字で答えなさい。","a":"法隆寺","kana":"ほうりゅうじ","cat":"歴史","sec":"A"},{"id":373,"q":"894年に遣唐使の停止を提案した人物の姓名を漢字で答えなさい。","a":"菅原道真","kana":"すがわらのみちざね","cat":"歴史","sec":"A"},{"id":374,"q":"710年に元明天皇によって移された都の名称を漢字で答えなさい。","a":"平城京","kana":"へいじょうきょう","cat":"歴史","sec":"A"},{"id":375,"q":"1951年に結ばれた日本の独立を承認する内容が含まれている条約名を答えなさい。","a":"サンフランシスコ平和条約","kana":"さんふらんしすこへいわじょうやく","cat":"歴史","sec":"A"},{"id":376,"q":"日露戦争の講和会議が開かれた都市の名称を答えなさい。","a":"ポーツマス","kana":"ぽーつます","cat":"歴史","sec":"A"},{"id":377,"q":"織田信長・豊臣秀吉の時代を中心とする文化の名称を漢字で答えなさい。","a":"桃山文化","kana":"ももやまぶんか","cat":"歴史","sec":"A"},{"id":378,"q":"琵琶法師によって語り伝えられた軍記物の作品名を漢字4字で答えなさい。","a":"平家物語","kana":"へいけものがたり","cat":"歴史","sec":"A"},{"id":379,"q":"1274年の元軍と日本軍による戦いの名称を漢字で答えなさい。","a":"文永の役","kana":"ぶんえいのえき","cat":"歴史","sec":"A"},{"id":380,"q":"平安時代後期に浄土教が広まり、現在の京都府宇治市に建立された阿弥陀堂の名称を漢字で答えなさい。","a":"平等院鳳凰堂","kana":"びょうどういんほうおうどう","cat":"歴史","sec":"A"},{"id":381,"q":"1889年にドイツの憲法を手本にして作成された日本の憲法の名称を漢字で答えなさい。","a":"大日本帝国憲法","kana":"だいにっぽんていこくけんぽう","cat":"歴史","sec":"A"},{"id":382,"q":"中世の日本における同業者の組合の名称を漢字で答えなさい。","a":"座","kana":"ざ","cat":"歴史","sec":"A"},{"id":383,"q":"663年に百済・日本の連合軍が唐・新羅の連合軍に敗れた戦いの名称を答えなさい。","a":"白村江の戦い","kana":"はくすきのえのたたかい","cat":"歴史","sec":"A"},{"id":384,"q":"パリ講和会議の際に国際連盟の発足を提唱したアメリカの大統領名を答えなさい。","a":"ウィルソン","kana":"うぃるそん","cat":"歴史","sec":"A"},{"id":385,"q":"9世紀後半から11世紀後半にかけて行われた、藤原氏による政治の名称を漢字で答えなさい。","a":"摂関政治","kana":"せっかんせいじ","cat":"歴史","sec":"A"},{"id":386,"q":"1543年にポルトガル人によって日本に伝えられた武器の名称を漢字2字で答えなさい。","a":"鉄砲","kana":"てっぽう","cat":"歴史","sec":"A"},{"id":387,"q":"約4500首が収められた、日本最古の和歌集の名称を漢字で答えなさい。","a":"万葉集","kana":"まんようしゅう","cat":"歴史","sec":"A"},{"id":388,"q":"室町時代に、主に陸送に従事していた業者の名称を漢字で答えなさい。","a":"馬借","kana":"ばしゃく","cat":"歴史","sec":"A"},{"id":389,"q":"3世紀頃、日本から中国に使いを送った国の女王の名前を漢字で答えなさい。","a":"卑弥呼","kana":"ひみこ","cat":"歴史","sec":"A"},{"id":390,"q":"1874年に板垣退助らが国会設立のために提出した意見書の名称を漢字9字で答えなさい。","a":"民選（撰）議院設立建白書","kana":"みんせんぎいんせつりつけんぱくしょ","cat":"歴史","sec":"A"},{"id":391,"q":"1637年に重税で苦しむキリシタンによって起こされた大規模な一揆の名称を漢字で答えなさい。","a":"島原・天草一揆","kana":"しまばらあまくさいっき","cat":"歴史","sec":"A"},{"id":392,"q":"1637年に起こった大規模なキリスト教徒を中心とした反乱の指導者の姓名を漢字で答えなさい。","a":"天草四郎（益田四郎時貞）","kana":"あまくさしろう","cat":"歴史","sec":"A"},{"id":393,"q":"後醍醐天皇が足利尊氏の攻撃を受けて逃れた奈良県南部の地名を漢字で答えなさい。","a":"吉野","kana":"よしの","cat":"歴史","sec":"A"},{"id":394,"q":"弥生時代、稲の穂を刈り取るために使った道具の名称を漢字で答えなさい。","a":"石包丁","kana":"いしぼうちょう","cat":"歴史","sec":"A"},{"id":395,"q":"1485年に山城国の国人らが起こした一揆の名称を答えなさい。","a":"山城の国一揆","kana":"やましろのくにいっき","cat":"歴史","sec":"A"},{"id":396,"q":"平清盛が厚く敬った、現在の広島県に位置し、世界文化遺産にも登録されている神社の名称を漢字で答えなさい。","a":"厳島神社","kana":"いつくしまじんじゃ","cat":"歴史","sec":"A"},{"id":397,"q":"1972年に田中角栄が中国との間で調印したものの名称を漢字で答えなさい。","a":"日中共同声明","kana":"にっちゅうきょうどうせいめい","cat":"歴史","sec":"A"},{"id":398,"q":"1978年に日本と中国との間で結ばれた条約の名称を漢字で答えなさい。","a":"日中平和友好条約","kana":"にっちゅうへいわゆうこうじょうやく","cat":"歴史","sec":"A"},{"id":399,"q":"18世紀後半、商人の力を利用して幕府の財政を立て直そうとした老中の姓名を漢字で答えなさい。","a":"田沼意次","kana":"たぬまおきつぐ","cat":"歴史","sec":"A"},{"id":400,"q":"江戸幕府の6・7代将軍に仕えて政治を行った儒学者の姓名を漢字で答えなさい。","a":"新井白石","kana":"あらいはくせき","cat":"歴史","sec":"A"},{"id":401,"q":"内閣の指名に基づいて天皇が任命する役職名を答えなさい。","a":"最高裁判所長官","kana":"さいこうさいばんしょちょうかん","cat":"公民","sec":"A"},{"id":402,"q":"通貨の量が増え、物価が上昇し続け、貨幣価値が下がることをカタカナで答えなさい。","a":"インフレ（インフレーション）","kana":"いんふれ","cat":"公民","sec":"A"},{"id":403,"q":"国際連盟の本部が存在した都市名を答えなさい。","a":"ジュネーブ","kana":"じゅねーぶ","cat":"公民","sec":"A"},{"id":404,"q":"依頼によって訴訟に関する活動を行う、国家資格を持つ法律の専門家の名称を漢字で答えなさい。","a":"弁護士","kana":"べんごし","cat":"公民","sec":"A"},{"id":405,"q":"個人の収入にかけられる国税の名称を答えなさい。","a":"所得税","kana":"しょとくぜい","cat":"公民","sec":"A"},{"id":406,"q":"2024年に夏季オリンピックが開催された都市名を答えなさい。","a":"パリ","kana":"ぱり","cat":"公民","sec":"A"},{"id":407,"q":"衆議院が解散されてから総選挙が行われるまでの日数を答えなさい。","a":"40日以内","kana":"よんじゅうにちいない","cat":"公民","sec":"A"},{"id":408,"q":"複数の政党が協力して成り立っている内閣の名称を漢字で答えなさい。","a":"連立内閣","kana":"れんりつないかく","cat":"公民","sec":"A"},{"id":409,"q":"裁判所が下した判決に不服な場合、3回まで裁判を受けることが出来る制度の名称を漢字で答えなさい。","a":"三審制","kana":"さんしんせい","cat":"公民","sec":"A"},{"id":410,"q":"民事裁判において、訴えを起こした人を漢字で答えなさい。","a":"原告","kana":"げんこく","cat":"公民","sec":"A"},{"id":411,"q":"衆議院の小選挙区の定数を算用数字で答えなさい。","a":"289","kana":"にひゃくはちじゅうきゅう","cat":"公民","sec":"A"},{"id":412,"q":"日本を防衛するための組織の現在の名称を漢字で答えなさい。","a":"自衛隊","kana":"じえいたい","cat":"公民","sec":"A"},{"id":413,"q":"2023年にG7サミットが行われた日本の都市名を漢字で答えなさい。","a":"広島市","kana":"ひろしまし","cat":"公民","sec":"A"},{"id":414,"q":"2019年に消費税の税率を10%に上げた内閣総理大臣の姓名を漢字で答えなさい。","a":"安倍晋三","kana":"あべしんぞう","cat":"公民","sec":"A"},{"id":415,"q":"各地方に1か所ずつ設置され、多くの場合第二審が行われる裁判所の名称を漢字で答えなさい。","a":"高等裁判所","kana":"こうとうさいばんしょ","cat":"公民","sec":"A"},{"id":416,"q":"日本の選挙制度について定めた法律の名称を漢字で答えなさい。","a":"公職選挙法","kana":"こうしょくせんきょほう","cat":"公民","sec":"A"},{"id":417,"q":"ポルトガル出身で、国際連合の事務総長（2025年7月現在）の名前を答えなさい。","a":"（アントニオ・）グテーレス","kana":"ぐてーれす","cat":"公民","sec":"A"},{"id":418,"q":"予算案を議決する機関の名称を答えなさい。","a":"国会","kana":"こっかい","cat":"公民","sec":"A"},{"id":419,"q":"日本国憲法が国で最も優先される決まりであることを示す言葉を漢字4字で答えなさい。","a":"最高法規","kana":"さいこうほうき","cat":"公民","sec":"A"},{"id":420,"q":"内閣が国会に対して政治上の責任を連帯して負う制度の名称を漢字で答えなさい。","a":"議院内閣制","kana":"ぎいんないかくせい","cat":"公民","sec":"A"},{"id":421,"q":"異なる都道府県や市町村に住む人が、支援したい地方公共団体にお金を寄付する制度の名称を6字で答えなさい。","a":"ふるさと納税","kana":"ふるさとのうぜい","cat":"公民","sec":"A"},{"id":422,"q":"天皇が行う、憲法で定められた形式的で儀礼的な仕事の名称を漢字で答えなさい。","a":"国事行為","kana":"こくじこうい","cat":"公民","sec":"A"},{"id":423,"q":"衆議院の比例代表の定数を算用数字で答えなさい。","a":"176","kana":"ひゃくななじゅうろく","cat":"公民","sec":"A"},{"id":424,"q":"裁判員制度に基づく刑事裁判が行われる裁判所の名称を答えなさい。","a":"地方裁判所","kana":"ちほうさいばんしょ","cat":"公民","sec":"A"},{"id":425,"q":"地方議会によって定められる、その地方公共団体だけに適用されるきまりの名称を漢字で答えなさい。","a":"条例","kana":"じょうれい","cat":"公民","sec":"A"},{"id":426,"q":"2024年の日本の合計特殊出生率を少数第二位まで答えなさい。","a":"1.15","kana":"いってんいちご","cat":"公民","sec":"A"},{"id":427,"q":"教育・科学・文化を通じ、加盟国間が協力して平和を守るために活動する機関の名称をアルファベットで答えなさい。","a":"UNESCO","kana":"ゆねすこ","cat":"公民","sec":"A"},{"id":428,"q":"保健所が中心となり、病気の予防や環境衛生の改善を促進する社会保障制度の名称を漢字4字で答えなさい。","a":"公衆衛生","kana":"こうしゅうえいせい","cat":"公民","sec":"A"},{"id":429,"q":"日本国憲法が施行された年月日を西暦で答えなさい。","a":"1947年5月3日","kana":"せんきゅうひゃくよんじゅうななねんごがつみっか","cat":"公民","sec":"A"},{"id":430,"q":"日本国憲法が公布された日は、何という国民の祝日になっているかを答えなさい。","a":"文化の日","kana":"ぶんかのひ","cat":"公民","sec":"A"},{"id":431,"q":"輸入品にかけられる税の名称を漢字で答えなさい。","a":"関税","kana":"かんぜい","cat":"公民","sec":"A"},{"id":432,"q":"最高裁判所の裁判官としてふさわしいかどうかを国民が判断することを漢字で答えなさい。","a":"国民審査","kana":"こくみんしんさ","cat":"公民","sec":"A"},{"id":433,"q":"2024年7月の都知事選挙で三選をはたした人物の姓名を漢字で答えなさい。","a":"小池百合子","kana":"こいけゆりこ","cat":"公民","sec":"A"},{"id":434,"q":"開発途上国の児童へ食料や医薬品・教育物資などの援助を行う機関の名称をアルファベットで答えなさい。","a":"UNICEF","kana":"ゆにせふ","cat":"公民","sec":"A"},{"id":435,"q":"財政関係や国庫の管理などに関する仕事を行う省を漢字で答えなさい。","a":"財務省","kana":"ざいむしょう","cat":"公民","sec":"A"},{"id":436,"q":"アメリカ大統領のフランクリン・ルーズベルトの提唱で、1945年に設立された平和機関の名称を漢字で答えなさい。","a":"国際連合","kana":"こくさいれんごう","cat":"公民","sec":"A"},{"id":437,"q":"外国通貨に対して円の価値が下がることを漢字2字で答えなさい。","a":"円安","kana":"えんやす","cat":"公民","sec":"A"},{"id":438,"q":"自由貿易を推進し、貿易のルールづくりなどを目的とした国際連合の機関の名称をアルファベットで答えなさい。","a":"WTO","kana":"だぶりゅーてぃーおー","cat":"公民","sec":"A"},{"id":439,"q":"北朝鮮と韓国の境界線である緯度を答えなさい。","a":"北緯38度","kana":"ほくいさんじゅうはちど","cat":"地理","sec":"A"},{"id":440,"q":"参議院の選挙区の定数を算用数字で答えなさい。","a":"148","kana":"ひゃくよんじゅうはち","cat":"公民","sec":"A"},{"id":441,"q":"首都をジャカルタからヌサンタラへ移転する予定の国名を答えなさい。","a":"インドネシア","kana":"いんどねしあ","cat":"地理","sec":"A"},{"id":442,"q":"税金の負担者と納税者が異なる税の名称を漢字で答えなさい。","a":"間接税","kana":"かんせつぜい","cat":"公民","sec":"A"},{"id":443,"q":"2024年の東京都の合計特殊出生率を少数第二位まで答えなさい。","a":"0.96","kana":"れいてんきゅうろく","cat":"公民","sec":"A"},{"id":444,"q":"一般の人や会社などの間の紛争を解決するための裁判の名称を漢字で答えなさい。","a":"民事裁判","kana":"みんじさいばん","cat":"公民","sec":"A"},{"id":445,"q":"第二次世界大戦後に発足した国際連合の現在の加盟国数を算用数字で答えなさい。","a":"193","kana":"ひゃくきゅうじゅうさん","cat":"公民","sec":"A"},{"id":446,"q":"参議院の比例代表の定数を算用数字で答えなさい。","a":"100","kana":"ひゃく","cat":"公民","sec":"A"},{"id":447,"q":"産業の発展や貿易、資源・エネルギーの供給などに関する仕事を行う省を漢字で答えなさい。","a":"経済産業省","kana":"けいざいさんぎょうしょう","cat":"公民","sec":"A"},{"id":448,"q":"国土の開発や保全、交通、気象などに関する仕事を行う省を漢字で答えなさい。","a":"国土交通省","kana":"こくどこうつうしょう","cat":"公民","sec":"A"},{"id":449,"q":"地方公共団体の住民が議員や首長などの解職を求めることをカタカナで答えなさい。","a":"リコール","kana":"りこーる","cat":"公民","sec":"A"},{"id":450,"q":"内閣が必要と認めたときや衆参どちらかで総議員の4分の1以上の要求で召集される国会の名称を漢字で答えなさい。","a":"臨時国会（臨時会）","kana":"りんじこっかい","cat":"公民","sec":"A"},{"id":451,"q":"国会が憲法改正を発議した後に実施されることを漢字で答えなさい。","a":"国民投票","kana":"こくみんとうひょう","cat":"公民","sec":"A"},{"id":452,"q":"世界で最も人口の多い国名を答えなさい。","a":"インド","kana":"いんど","cat":"地理","sec":"A"},{"id":453,"q":"衆議院議員総選挙の日から30日以内に召集される国会の名称を漢字で答えなさい。","a":"特別国会（特別会）","kana":"とくべつこっかい","cat":"公民","sec":"A"},{"id":454,"q":"人々の健康増進や疫病対策などを目的とした国際連合の機関の名称をアルファベットで答えなさい。","a":"WHO","kana":"だぶりゅーえいちおー","cat":"公民","sec":"A"},{"id":455,"q":"国や地方公共団体など、国や地方の機関で働く人の名称を漢字で答えなさい。","a":"公務員","kana":"こうむいん","cat":"公民","sec":"A"},{"id":456,"q":"健康で文化的な最低限度の生活を営む権利の名称を漢字で答えなさい。","a":"生存権","kana":"せいぞんけん","cat":"公民","sec":"A"},{"id":457,"q":"健康医療や介護などの福祉関連、雇用や年金などに関する仕事を行う省を漢字で答えなさい。","a":"厚生労働省","kana":"こうせいろうどうしょう","cat":"公民","sec":"A"},{"id":458,"q":"法律や政令・行政処分などが憲法に違反していないかを判断する裁判所の権限の名称を漢字7字で答えなさい。","a":"違憲立法審査権","kana":"いけんりっぽうしんさけん","cat":"公民","sec":"A"},{"id":459,"q":"1954年にアメリカの水爆実験で日本の漁船が死の灰を浴びた事件の名称を漢字で答えなさい。","a":"第五福竜丸事件","kana":"だいごふくりゅうまるじけん","cat":"歴史","sec":"A"},{"id":460,"q":"労働組合がストライキなどの集団行動を行う権利の名称を漢字5字で答えなさい。","a":"団体行動権","kana":"だんたいこうどうけん","cat":"公民","sec":"A"},{"id":461,"q":"予算案を作成する機関の名称を漢字2字で答えなさい。","a":"内閣","kana":"ないかく","cat":"公民","sec":"A"},{"id":462,"q":"第一審の判決に不服なとき、裁判のやり直しを求めて訴えることを漢字で答えなさい。","a":"控訴","kana":"こうそ","cat":"公民","sec":"A"},{"id":463,"q":"国会・内閣・裁判所が相互に抑制し合い、バランスを保っていることを漢字で答えなさい。","a":"三権分立","kana":"さんけんぶんりつ","cat":"公民","sec":"A"},{"id":464,"q":"石油危機を受けて1975年から開催されている首脳会議の通称をカタカナで答えなさい。","a":"サミット","kana":"さみっと","cat":"公民","sec":"A"},{"id":465,"q":"被告人が犯罪を行ったのかどうかや刑罰の中身について行う裁判の名称を漢字で答えなさい。","a":"刑事裁判","kana":"けいじさいばん","cat":"公民","sec":"A"},{"id":466,"q":"日本国憲法の中で使われる、社会全体の幸福や利益を意味する言葉を5字で答えなさい。","a":"公共の福祉","kana":"こうきょうのふくし","cat":"公民","sec":"A"},{"id":467,"q":"1993年に結成されたヨーロッパの地域を統合する組織の名称をアルファベットで答えなさい。","a":"EU","kana":"いーゆー","cat":"公民","sec":"A"},{"id":468,"q":"地方自治や選挙、情報通信などに関する仕事を行う省を漢字で答えなさい。","a":"総務省","kana":"そうむしょう","cat":"公民","sec":"A"},{"id":469,"q":"日本国憲法における天皇の地位を漢字2字で答えなさい。","a":"象徴","kana":"しょうちょう","cat":"公民","sec":"A"},{"id":470,"q":"1つの選挙区から1名だけ当選する選挙区の名称を漢字で答えなさい。","a":"小選挙区","kana":"しょうせんきょく","cat":"公民","sec":"A"},{"id":471,"q":"日本において、銀行の銀行となり、紙幣を発行する機関の名称を漢字で答えなさい。","a":"日本銀行","kana":"にほんぎんこう","cat":"公民","sec":"A"},{"id":472,"q":"内閣に加わらない政党の名称を漢字で答えなさい。","a":"野党","kana":"やとう","cat":"公民","sec":"A"},{"id":473,"q":"2025年4月に開幕した大阪・関西万博の開催地名を答えなさい。","a":"夢洲","kana":"ゆめしま","cat":"公民","sec":"A"},{"id":474,"q":"国際連合の本部が存在する都市名を答えなさい。","a":"ニューヨーク","kana":"にゅーよーく","cat":"公民","sec":"A"},{"id":475,"q":"2012年に国連持続可能な開発会議で定められた、持続可能な開発目標の略称をアルファベットで答えなさい。","a":"SDGs","kana":"えすでぃーじーず","cat":"公民","sec":"A"},{"id":476,"q":"毎年1回、1月に召集される国会の名称を漢字で答えなさい。","a":"通常国会（常会）","kana":"つうじょうこっかい","cat":"公民","sec":"A"},{"id":477,"q":"人間らしく豊かに生きる権利の名称を漢字で答えなさい。","a":"社会権","kana":"しゃかいけん","cat":"公民","sec":"A"},{"id":478,"q":"生活保護ともいわれ、貧しい人々に対して生活費や医療費を国が支給する制度の名称を漢字4字で答えなさい。","a":"公的扶助","kana":"こうてきふじょ","cat":"公民","sec":"A"},{"id":479,"q":"条約を承認する機関の名称を答えなさい。","a":"国会","kana":"こっかい","cat":"公民","sec":"A"},{"id":480,"q":"失業した場合に適用される社会保険の名称を漢字4字で答えなさい。","a":"雇用保険","kana":"こようほけん","cat":"公民","sec":"A"},{"id":481,"q":"第二審の判決に不服なとき、さらに上級の裁判所に訴えることを漢字で答えなさい。","a":"上告","kana":"じょうこく","cat":"公民","sec":"A"},{"id":482,"q":"選挙の当日に投票できない場合、事前に投票できることを漢字で答えなさい。","a":"期日前投票","kana":"きじつぜんとうひょう","cat":"公民","sec":"A"},{"id":483,"q":"世界で最も面積の大きい国名を答えなさい。","a":"ロシア","kana":"ろしあ","cat":"地理","sec":"A"},{"id":484,"q":"地方公共団体が住民から徴収する税金の名称を漢字で答えなさい。","a":"地方税","kana":"ちほうぜい","cat":"公民","sec":"A"},{"id":485,"q":"国際平和と安全を守るための、国際連合の中心機関の名称を漢字7字で答えなさい。","a":"安全保障理事会","kana":"あんぜんほしょうりじかい","cat":"公民","sec":"A"},{"id":486,"q":"東南アジアの平和と安全を守るために1967年に発足、現在10か国が加盟する組織の名称をアルファベットで答えなさい。","a":"ASEAN","kana":"あせあん","cat":"公民","sec":"A"},{"id":487,"q":"2025年7月に実施された参議院選挙の投票率は前回参院選の52%から上昇して何%になったかを整数で答えなさい。","a":"58%","kana":"ごじゅうはちぱーせんと","cat":"公民","sec":"A"},{"id":488,"q":"アメリカ大統領のウィルソンの提唱によって、1920年に設立された平和機関の名称を漢字で答えなさい。","a":"国際連盟","kana":"こくさいれんめい","cat":"歴史","sec":"A"},{"id":489,"q":"国会が衆議院と参議院から構成されることを何というか、漢字3字で答えなさい。","a":"二院制","kana":"にいんせい","cat":"公民","sec":"A"},{"id":490,"q":"医療や貧困対策・環境保護などにおける民間活動を行う組織の名称をアルファベットで答えなさい。","a":"NGO","kana":"えぬじーおー","cat":"公民","sec":"A"},{"id":491,"q":"どんな宗教を信じてもよいし、信じなくてもよい権利の名称を5字で答えなさい。","a":"信教の自由","kana":"しんきょうのじゆう","cat":"公民","sec":"A"},{"id":492,"q":"現在様々な課題が存在する、2016年に始まった数字で個人を特定するカードの名称を答えなさい。","a":"マイナンバーカード","kana":"まいなんばーかーど","cat":"公民","sec":"A"},{"id":493,"q":"一定の年齢になったとき、定期的に一定額のお金が支給される社会保険の名称を漢字4字で答えなさい。","a":"年金保険","kana":"ねんきんほけん","cat":"公民","sec":"A"},{"id":494,"q":"2020年にEUから離脱した国の名称をカタカナで答えなさい。","a":"イギリス","kana":"いぎりす","cat":"公民","sec":"A"},{"id":495,"q":"病気やけがなどの場合に適用される社会保険の名称を漢字4字で答えなさい。","a":"健康保険","kana":"けんこうほけん","cat":"公民","sec":"A"},{"id":496,"q":"条約を締結する機関の名称を漢字2字で答えなさい。","a":"内閣","kana":"ないかく","cat":"公民","sec":"A"},{"id":497,"q":"交通違反や軽犯罪などを裁く裁判所の名称を漢字で答えなさい。","a":"簡易裁判所","kana":"かんいさいばんしょ","cat":"公民","sec":"A"},{"id":498,"q":"国の歳出の中で割合が最も多いものを漢字7字で答えなさい。","a":"社会保障関係費","kana":"しゃかいほしょうかんけいひ","cat":"公民","sec":"A"},{"id":499,"q":"委員会が予算や法律案を審議するときに専門家の意見を聞く機関の名称を漢字で答えなさい。","a":"公聴会","kana":"こうちょうかい","cat":"公民","sec":"A"},{"id":500,"q":"政権を担っている政党を何というかを漢字2字で答えなさい。","a":"与党","kana":"よとう","cat":"公民","sec":"A"},{"id":501,"q":"水面標高が日本で最も高い湖の名称を漢字で答えなさい。","a":"中禅寺湖","kana":"ちゅうぜんじこ","cat":"地理","sec":"B"},{"id":502,"q":"北海道中央部に位置し、夕張、砂川などを含む炭田の名称を漢字で答えなさい。","a":"石狩炭田","kana":"いしかりたんでん","cat":"地理","sec":"B"},{"id":503,"q":"下流が和歌山県と三重県の県境を形成する熊野川の別名を漢字で答えなさい。","a":"新宮川","kana":"しんぐうがわ","cat":"地理","sec":"B"},{"id":504,"q":"真珠の養殖が盛んな長崎県の湾の名称を漢字で答えなさい。","a":"大村湾","kana":"おおむらわん","cat":"地理","sec":"B"},{"id":505,"q":"東京湾アクアラインは、神奈川県川崎市と千葉県の何市を結んでいるか、漢字で答えなさい。","a":"木更津市","kana":"きさらづし","cat":"地理","sec":"B"},{"id":506,"q":"1953年にアメリカより返還された鹿児島県の群島の名称を漢字で答えなさい。","a":"奄美群島","kana":"あまみぐんとう","cat":"地理","sec":"B"},{"id":507,"q":"商品の情報や流通経路を調べることができる仕組みの名称をカタカナで答えなさい。","a":"トレーサビリティ","kana":"とれーさびりてぃ","cat":"地理","sec":"B"},{"id":508,"q":"宮崎平野を流れる河川の名称を漢字で答えなさい。","a":"大淀川","kana":"おおよどがわ","cat":"地理","sec":"B"},{"id":509,"q":"関東地方北部の家屋に見られる、からっ風を防ぐための森の名称を漢字で答えなさい。","a":"屋敷森","kana":"やしきもり","cat":"地理","sec":"B"},{"id":510,"q":"出力1000kW以上の大規模な太陽光発電施設の名称をカタカナで答えなさい。","a":"メガソーラー","kana":"めがそーらー","cat":"地理","sec":"B"},{"id":511,"q":"金魚の養殖で有名な奈良県の都市の名称を漢字で答えなさい。","a":"大和郡山市","kana":"やまとこおりやまし","cat":"地理","sec":"B"},{"id":512,"q":"温泉地として有名な登別市の南西に位置する、北海道の鉄鋼業が盛んな都市の名称を漢字で答えなさい。","a":"室蘭市","kana":"むろらんし","cat":"地理","sec":"B"},{"id":513,"q":"海に面した都市では宮城県の最北端に位置し、水揚げ量が全国有数の港を有する都市の名称を漢字で答えなさい。","a":"気仙沼市","kana":"けせんぬまし","cat":"地理","sec":"B"},{"id":514,"q":"猪苗代湖から郡山盆地に水を引いた用水路の名称を漢字で答えなさい。","a":"安積疏(疎)水","kana":"あさかそすい","cat":"地理","sec":"B"},{"id":515,"q":"横須賀市が位置する半島の名称を漢字で答えなさい。","a":"三浦半島","kana":"みうらはんとう","cat":"地理","sec":"B"},{"id":516,"q":"宮崎県に面する、同県の旧国名を用いた水域の名称を漢字で答えなさい。","a":"日向灘","kana":"ひゅうがなだ","cat":"地理","sec":"B"},{"id":517,"q":"瀬戸内しまなみ海道における、本州側の起点となる都市の名称を漢字で答えなさい。","a":"尾道市","kana":"おのみちし","cat":"地理","sec":"B"},{"id":518,"q":"日本一長い河川である信濃川が長野県を流れるときの名称を漢字で答えなさい。","a":"千曲川","kana":"ちくまがわ","cat":"地理","sec":"B"},{"id":519,"q":"別名津軽富士とも呼ばれる山の名称を漢字で答えなさい。","a":"岩木山","kana":"いわきさん","cat":"地理","sec":"B"},{"id":520,"q":"和歌山県を流れる紀ノ川の上流部（奈良県）での名称を漢字で答えなさい。","a":"吉野川","kana":"よしのがわ","cat":"地理","sec":"B"},{"id":521,"q":"沖合に関西国際空港が位置する都市名を漢字で答えなさい。","a":"泉佐野市","kana":"いずみさのし","cat":"地理","sec":"B"},{"id":522,"q":"埋蔵量が少なく、取り出すことが難しい金属の名称をカタカナで答えなさい。","a":"レアメタル","kana":"れあめたる","cat":"地理","sec":"B"},{"id":523,"q":"品質に問題はないが商品として販売できない食品を貧困者に提供する活動の名称をカタカナで答えなさい。","a":"フードバンク","kana":"ふーどばんく","cat":"公民","sec":"B"},{"id":524,"q":"福岡県北部の遠賀川流域に分布した炭田の名称を漢字で答えなさい。","a":"筑豊炭田","kana":"ちくほうたんでん","cat":"地理","sec":"B"},{"id":525,"q":"セメント工業が盛んな山口県に位置する2つの都市名のうち、西に位置する都市名を漢字で答えなさい。","a":"山陽小野田市","kana":"さんようおのだし","cat":"地理","sec":"B"},{"id":526,"q":"清酒の生産や甲子園球場が存在することで有名な兵庫県の都市名を漢字で答えなさい。","a":"西宮市","kana":"にしのみやし","cat":"地理","sec":"B"},{"id":527,"q":"輸入品の関税を高くし、輸入量や輸入品目を制限する貿易の名称を漢字で答えなさい。","a":"保護貿易","kana":"ほごぼうえき","cat":"公民","sec":"B"},{"id":528,"q":"全国一のレモンの島として知られる、瀬戸内しまなみ海道が通る広島県の島の名称を漢字で答えなさい。","a":"生口島","kana":"いくちじま","cat":"地理","sec":"B"},{"id":529,"q":"陸奥湾を囲む、大間崎を有する半島の名称を漢字で答えなさい。","a":"下北半島","kana":"しもきたはんとう","cat":"地理","sec":"B"},{"id":530,"q":"別名会津富士とも呼ばれる山の名称を漢字で答えなさい。","a":"磐梯山","kana":"ばんだいさん","cat":"地理","sec":"B"},{"id":531,"q":"噴火湾とも呼ばれる、ほたて貝の養殖が盛んな北海道の湾の名称を漢字で答えなさい。","a":"内浦湾","kana":"うちうらわん","cat":"地理","sec":"B"},{"id":532,"q":"原子力発電の燃料の名称を答えなさい。","a":"ウラン","kana":"うらん","cat":"地理","sec":"B"},{"id":533,"q":"トラック、船や鉄道を組み合わせて利用する輸送方法の名称をカタカナで答えなさい。","a":"モーダルシフト","kana":"もーだるしふと","cat":"地理","sec":"B"},{"id":534,"q":"主に夏場、局地的に短時間に激しく降る雨の名称を漢字で答えなさい。","a":"ゲリラ豪雨","kana":"げりらごうう","cat":"地理","sec":"B"},{"id":535,"q":"その地域の原材料を使い、技術を伝承して、集中的に発展した産業の名称を漢字で答えなさい。","a":"地場産業","kana":"じばさんぎょう","cat":"地理","sec":"B"},{"id":536,"q":"中国が領有権を主張する、魚釣島などから構成されている島々の名称を漢字で答えなさい。","a":"尖閣諸島","kana":"せんかくしょとう","cat":"地理","sec":"B"},{"id":537,"q":"ゴムや伝統的工芸品であるかすりの生産で有名な福岡県の都市の名称を漢字で答えなさい。","a":"久留米市","kana":"くるめし","cat":"地理","sec":"B"},{"id":538,"q":"世界文化遺産に登録されている富山県の集落名を漢字で答えなさい。","a":"五箇山","kana":"ごかやま","cat":"地理","sec":"B"},{"id":539,"q":"天橋立が位置する半島の名称を漢字で答えなさい。","a":"丹後半島","kana":"たんごはんとう","cat":"地理","sec":"B"},{"id":540,"q":"空知川が流れ、ラベンダー栽培が盛んな都市の名称を漢字で答えなさい。","a":"富良野市","kana":"ふらのし","cat":"地理","sec":"B"},{"id":541,"q":"秋田平野や横手盆地を流れる河川の名称を漢字で答えなさい。","a":"雄物川","kana":"おものがわ","cat":"地理","sec":"B"},{"id":542,"q":"同じ土地で同じ作物を何年も続けた結果、地力が衰えることの名称を漢字4字で答えなさい。","a":"連作障害","kana":"れんさくしょうがい","cat":"地理","sec":"B"},{"id":543,"q":"襟裳岬を先端とする、北海道南部の山脈の名称を漢字で答えなさい。","a":"日高山脈","kana":"ひだかさんみゃく","cat":"地理","sec":"B"},{"id":544,"q":"みかんや山椒の栽培が盛んな、和歌山県中北部の河川の名称をひらがなで答えなさい。","a":"ありだがわ","kana":"ありだがわ","cat":"地理","sec":"B"},{"id":545,"q":"重大災害の危険性が著しく高いときに気象庁が最大級の警戒を呼びかけるものの名称を漢字で答えなさい。","a":"特別警報","kana":"とくべつけいほう","cat":"地理","sec":"B"},{"id":546,"q":"山形新幹線の終着駅が存在する盆地の名称を漢字で答えなさい。","a":"新庄盆地","kana":"しんじょうぼんち","cat":"地理","sec":"B"},{"id":547,"q":"鹿児島県に位置する川内原子力発電所の「川内」の読みを答えなさい。","a":"せんだい","kana":"せんだい","cat":"地理","sec":"B"},{"id":548,"q":"海水と淡水が混じりあった湖の名称を漢字で答えなさい。","a":"汽水湖","kana":"きすいこ","cat":"地理","sec":"B"},{"id":549,"q":"地元で生産されたものをその地域で消費することの名称を漢字で答えなさい。","a":"地産地消","kana":"ちさんちしょう","cat":"地理","sec":"B"},{"id":550,"q":"リアス海岸が広がる宮城県の半島の名称を漢字で答えなさい。","a":"牡鹿半島","kana":"おしかはんとう","cat":"地理","sec":"B"},{"id":551,"q":"過去に発生した自然災害の様子や被害状況などが記されている石碑の名称を漢字7字で答えなさい。","a":"自然災害伝承碑","kana":"しぜんさいがいでんしょうひ","cat":"地理","sec":"B"},{"id":552,"q":"輸入品目の上位に「たばこ」がランクインする貿易港を漢字で答えなさい。","a":"神戸港","kana":"こうべこう","cat":"地理","sec":"B"},{"id":553,"q":"大阪府に位置する電気機器の企業城下町の名称を漢字で答えなさい。","a":"門真市","kana":"かどまし","cat":"地理","sec":"B"},{"id":554,"q":"日当たりを良くするため、生長（成長）の悪い木を切る作業の名称を漢字で答えなさい。","a":"間伐","kana":"かんばつ","cat":"地理","sec":"B"},{"id":555,"q":"日本海側でもっとも水揚げ量が多い漁港がある都市の名称を漢字で答えなさい。","a":"境港市","kana":"さかいみなとし","cat":"地理","sec":"B"},{"id":556,"q":"日本が接するのは、ユーラシアプレート・フィリピン海プレート・北アメリカプレートともう1つ何かを答えなさい。","a":"太平洋プレート","kana":"たいへいようぷれーと","cat":"地理","sec":"B"},{"id":557,"q":"原油から生成され、化学工業の原料となる物質の名称をカタカナで答えなさい。","a":"ナフサ","kana":"なふさ","cat":"地理","sec":"B"},{"id":558,"q":"九州地方は近年自動車産業が盛んになったことから何と呼ばれるかをカタカナで答えなさい。","a":"カーアイランド","kana":"かーあいらんど","cat":"地理","sec":"B"},{"id":559,"q":"台風などが通過する際、海岸近くの海面が異常に高くなる現象の名称を漢字で答えなさい。","a":"高潮","kana":"たかしお","cat":"地理","sec":"B"},{"id":560,"q":"フィリピン海プレートとユーラシアプレートの境目に位置するトラフの名称を答えなさい。","a":"南海トラフ","kana":"なんかいとらふ","cat":"地理","sec":"B"},{"id":561,"q":"九州有数の水揚げ量を誇る、長崎県北部の漁港の名称を漢字で答えなさい。","a":"松浦港","kana":"まつうらこう","cat":"地理","sec":"B"},{"id":562,"q":"房総半島南端・伊豆半島北部・京都市・大津市を通過する緯度を答えなさい。","a":"北緯35度","kana":"ほくいさんじゅうごど","cat":"地理","sec":"B"},{"id":563,"q":"鹿児島県に位置し温泉で有名な「指宿」の読みを答えなさい。","a":"いぶすき","kana":"いぶすき","cat":"地理","sec":"B"},{"id":564,"q":"内浦湾の西部にある半島の名前を漢字で答えなさい。","a":"渡島半島","kana":"おしまはんとう","cat":"地理","sec":"B"},{"id":565,"q":"十勝平野の中心に位置する、製糖が盛んな都市の名称を漢字で答えなさい。","a":"帯広市","kana":"おびひろし","cat":"地理","sec":"B"},{"id":566,"q":"1956年に根釧台地で酪農を行う入植者を援助するためにつくられた実験農場の名称を答えなさい。","a":"パイロットファーム","kana":"ぱいろっとふぁーむ","cat":"地理","sec":"B"},{"id":567,"q":"西廻り航路の寄港地として栄えた庄内平野の中心都市の名称を漢字で答えなさい。","a":"酒田市","kana":"さかたし","cat":"地理","sec":"B"},{"id":568,"q":"山形新幹線と東北新幹線が分岐する駅の名称を漢字で答えなさい。","a":"福島駅","kana":"ふくしまえき","cat":"地理","sec":"B"},{"id":569,"q":"青森県と秋田県の県境にある湖の名称を漢字で答えなさい。","a":"十和田湖","kana":"とわだこ","cat":"地理","sec":"B"},{"id":570,"q":"石油化学工業が盛んな千葉県の都市名を漢字で答えなさい。","a":"市原市","kana":"いちはらし","cat":"地理","sec":"B"},{"id":571,"q":"三重県と滋賀県の県境を形成している山脈の名称を漢字で答えなさい。","a":"鈴鹿山脈","kana":"すずかさんみゃく","cat":"地理","sec":"B"},{"id":572,"q":"球磨川中流域に広がる盆地の名称を漢字で答えなさい。","a":"人吉盆地","kana":"ひとよしぼんち","cat":"地理","sec":"B"},{"id":573,"q":"北海道の最東端に位置する都市の名称を漢字で答えなさい。","a":"根室市","kana":"ねむろし","cat":"地理","sec":"B"},{"id":574,"q":"2024年現在、日本最高気温41.1度を過去に記録した2つの都市の名称を漢字で答えなさい。","a":"熊谷市、浜松市","kana":"くまがやし、はままつし","cat":"地理","sec":"B"},{"id":575,"q":"秋田県と山形県の県境に位置する、別名出羽富士とも呼ばれる山の名称を漢字で答えなさい。","a":"鳥海山","kana":"ちょうかいさん","cat":"地理","sec":"B"},{"id":576,"q":"茨城県に位置する電気機器の企業城下町の名称を漢字で答えなさい。","a":"日立市","kana":"ひたちし","cat":"地理","sec":"B"},{"id":577,"q":"砂や水分の多い低地や埋め立て地で、地震によって水や砂が噴き出す現象の名称を漢字で答えなさい。","a":"液状化現象","kana":"えきじょうかげんしょう","cat":"地理","sec":"B"},{"id":578,"q":"福島県浜通りの西側に位置する高地の名称を漢字で答えなさい。","a":"阿武隈高地","kana":"あぶくまこうち","cat":"地理","sec":"B"},{"id":579,"q":"西九州新幹線の車両の愛称を答えなさい。","a":"かもめ","kana":"かもめ","cat":"地理","sec":"B"},{"id":580,"q":"かつて鉄鋼業で栄え、三陸海岸に面した岩手県の都市名を漢字で答えなさい。","a":"釜石市","kana":"かまいしし","cat":"地理","sec":"B"},{"id":581,"q":"倉敷市で石油化学工業および鉄鋼業が行われている地区の名称を漢字4字で答えなさい。","a":"水島地区","kana":"みずしまちく","cat":"地理","sec":"B"},{"id":582,"q":"自動車工業や造船業が盛んな神奈川県の都市の名称を漢字で答えなさい。","a":"横須賀市","kana":"よこすかし","cat":"地理","sec":"B"},{"id":583,"q":"石川県金沢市で生産される焼き物の名称を漢字で答えなさい。","a":"九谷焼","kana":"くたにやき","cat":"地理","sec":"B"},{"id":584,"q":"茨城県南部にある掘り込み港の名称を漢字で答えなさい。","a":"鹿島港","kana":"かしまこう","cat":"地理","sec":"B"},{"id":585,"q":"木くずや燃えるゴミ、サトウキビなどから作った燃料を燃やして行う発電の名称を答えなさい。","a":"バイオマス発電","kana":"ばいおますはつでん","cat":"地理","sec":"B"},{"id":586,"q":"京都府、滋賀県、福井県の府県境付近に広がる高地の名称を漢字で答えなさい。","a":"丹波高地","kana":"たんばこうち","cat":"地理","sec":"B"},{"id":587,"q":"日本初の掘り込み式の港が存在する、石油精製が盛んな北海道の都市の名称を漢字で答えなさい。","a":"苫小牧市","kana":"とまこまいし","cat":"地理","sec":"B"},{"id":588,"q":"だんじり祭りで有名なほか、繊維製品の生産も行われている大阪府の都市の名称を漢字で答えなさい。","a":"岸和田市","kana":"きしわだし","cat":"地理","sec":"B"},{"id":589,"q":"外国人でも見ただけでわかる案内図記号の名称をカタカナで答えなさい。","a":"ピクトグラム","kana":"ぴくとぐらむ","cat":"地理","sec":"B"},{"id":590,"q":"上島・下島に分かれている熊本県の諸島を漢字で答えなさい。","a":"天草諸島","kana":"あまくさしょとう","cat":"地理","sec":"B"},{"id":591,"q":"水素と酸素を反応させてつくられた電気で走行する自動車の名称を漢字で答えなさい。","a":"燃料電池車","kana":"ねんりょうでんちしゃ","cat":"地理","sec":"B"},{"id":592,"q":"鳥海山の郷土富士名を漢字で答えなさい。","a":"出羽富士","kana":"でわふじ","cat":"地理","sec":"B"},{"id":593,"q":"函館市の南に広がる海峡の名称を漢字で答えなさい。","a":"津軽海峡","kana":"つがるかいきょう","cat":"地理","sec":"B"},{"id":594,"q":"上越新幹線と東北新幹線が分岐する駅の名称を漢字で答えなさい。","a":"大宮駅","kana":"おおみやえき","cat":"地理","sec":"B"},{"id":595,"q":"郡山盆地、福島盆地、仙台平野を経て太平洋に注ぐ河川の名称を漢字で答えなさい。","a":"阿武隈川","kana":"あぶくまがわ","cat":"地理","sec":"B"},{"id":596,"q":"農業に適さない土壌を変えるために他の場所から土を運んでくることの名称を漢字で答えなさい。","a":"客土","kana":"きゃくど","cat":"地理","sec":"B"},{"id":597,"q":"和歌山県と淡路島の間に広がる水道の名称を漢字で答えなさい。","a":"紀伊水道","kana":"きいすいどう","cat":"地理","sec":"B"},{"id":598,"q":"津軽平野の中心都市であり、ねぷた祭りなどで有名な都市名を漢字で答えなさい。","a":"弘前市","kana":"ひろさきし","cat":"地理","sec":"B"},{"id":599,"q":"外国の人が日本を訪れることや、外国からの訪日客の名称をカタカナで答えなさい。","a":"インバウンド","kana":"いんばうんど","cat":"地理","sec":"B"},{"id":600,"q":"2023年現在、西九州新幹線は長崎駅から何駅まで開業しているかを漢字で答えなさい。","a":"武雄温泉駅","kana":"たけおおんせんえき","cat":"地理","sec":"B"},{"id":601,"q":"平城京に都を移した天皇の名前を漢字で答えなさい。","a":"元明天皇","kana":"げんめいてんのう","cat":"歴史","sec":"B"},{"id":602,"q":"明治時代になり、江戸時代の身分制度が廃止され、武士は何と呼ばれるようになったか、漢字で答えなさい。","a":"士族","kana":"しぞく","cat":"歴史","sec":"B"},{"id":603,"q":"大正時代に民本主義を主張した政治学者の姓名を漢字で答えなさい。","a":"吉野作造","kana":"よしのさくぞう","cat":"歴史","sec":"B"},{"id":604,"q":"万葉集に納められ、農民の厳しい生活が詠まれた歌の名称を漢字で答えなさい。","a":"貧窮問答歌","kana":"ひんきゅうもんどうか","cat":"歴史","sec":"B"},{"id":605,"q":"藤原京や平城京などのモデルになった、唐の都の当時の名称を漢字で答えなさい。","a":"長安","kana":"ちょうあん","cat":"歴史","sec":"B"},{"id":606,"q":"アイヌとの交易を江戸幕府に認められていた藩の名称を漢字で答えなさい。","a":"松前藩","kana":"まつまえはん","cat":"歴史","sec":"B"},{"id":607,"q":"1912年に成立した中国の国名を漢字で答えなさい。","a":"中華民国","kana":"ちゅうかみんこく","cat":"歴史","sec":"B"},{"id":608,"q":"元寇の際、元軍が使用した火薬を使った兵器の名称をひらがな4字で答えなさい。","a":"てつはう","kana":"てつはう","cat":"歴史","sec":"B"},{"id":609,"q":"蝦夷を討伐するため、桓武天皇より征夷大将軍に任命された人物の姓名を漢字で答えなさい。","a":"坂上田村麻呂","kana":"さかのうえのたむらまろ","cat":"歴史","sec":"B"},{"id":610,"q":"聖武天皇の皇后の名前を漢字で答えなさい。","a":"光明皇后（光明子）","kana":"こうみょうこうごう","cat":"歴史","sec":"B"},{"id":611,"q":"戸籍をもとに6歳以上の男女に口分田を分け与え、死後は国に返還させる仕組みの名称を答えなさい。","a":"班田収授の法","kana":"はんでんしゅうじゅのほう","cat":"歴史","sec":"B"},{"id":612,"q":"ナウマンゾウの化石と共に旧石器が出土した長野県の湖の名称を漢字で答えなさい。","a":"野尻湖","kana":"のじりこ","cat":"歴史","sec":"B"},{"id":613,"q":"1804年、長崎に来航し通商を求めたロシア人の名前を答えなさい。","a":"レザノフ","kana":"れざのふ","cat":"歴史","sec":"B"},{"id":614,"q":"室町時代、村の自治組織が話し合った場の名称を漢字で答えなさい。","a":"寄合","kana":"よりあい","cat":"歴史","sec":"B"},{"id":615,"q":"水戸黄門のモデルとなった水戸光圀によって編纂が始まり、明治時代に完成した歴史書名を答えなさい。","a":"大日本史","kana":"だいにほんし","cat":"歴史","sec":"B"},{"id":616,"q":"鎌倉時代に3代執権の北条泰時によって武士として初めて制定された法律を漢字5字で答えなさい。","a":"御成敗式目","kana":"ごせいばいしきもく","cat":"歴史","sec":"B"},{"id":617,"q":"1968年にアメリカから返還された地域の名称を漢字5字で答えなさい。","a":"小笠原諸島","kana":"おがさわらしょとう","cat":"歴史","sec":"B"},{"id":618,"q":"江戸時代の初期、許可証を持った交易船によって行われた海外貿易の名称を漢字で答えなさい。","a":"朱印船貿易","kana":"しゅいんせんぼうえき","cat":"歴史","sec":"B"},{"id":619,"q":"1866年に薩摩藩と長州藩が結んだ同盟を仲立ちした人物の姓名を漢字で答えなさい。","a":"坂本龍馬","kana":"さかもとりょうま","cat":"歴史","sec":"B"},{"id":620,"q":"讃岐出身の科学者で寒暖計やエレキテルを制作した人物の姓名を漢字で答えなさい。","a":"平賀源内","kana":"ひらがげんない","cat":"歴史","sec":"B"},{"id":621,"q":"享保の改革において、飢饉に備えて甘藷（さつまいも）の栽培を推奨した学者の姓名を漢字で答えなさい。","a":"青木昆陽","kana":"あおきこんよう","cat":"歴史","sec":"B"},{"id":622,"q":"栄西や道元によって広められた、座禅によって悟りを得ることを重んじる宗派の名称を漢字2字で答えなさい。","a":"禅宗","kana":"ぜんしゅう","cat":"歴史","sec":"B"},{"id":623,"q":"破傷風血清療法やペスト菌を発見し、新しく千円札の肖像画となった人物の姓名を漢字で答えなさい。","a":"北里柴三郎","kana":"きたさとしばさぶろう","cat":"歴史","sec":"B"},{"id":624,"q":"ワカタケル大王の名が刻まれた鉄剣が出土された埼玉県行田市の前方後円墳を漢字で答えなさい。","a":"稲荷山古墳","kana":"いなりやまこふん","cat":"歴史","sec":"B"},{"id":625,"q":"源義経が平家に勝利した兵庫県での戦いの名称を答えなさい。","a":"一ノ谷の戦い","kana":"いちのたにのたたかい","cat":"歴史","sec":"B"},{"id":626,"q":"713年に国ごとに作成が開始された地理書の名称を漢字で答えなさい。","a":"風土記","kana":"ふどき","cat":"歴史","sec":"B"},{"id":627,"q":"古代の中国や日本で使用された、墨で文字を書くために用いられた木の札の名称を漢字で答えなさい。","a":"木簡","kana":"もっかん","cat":"歴史","sec":"B"},{"id":628,"q":"薩摩藩の中心人物として明治維新で活躍したのち、西南戦争を起こした人物の姓名を漢字で答えなさい。","a":"西郷隆盛","kana":"さいごうたかもり","cat":"歴史","sec":"B"},{"id":629,"q":"モリソン号を砲撃した事件をきっかけに、幕府の鎖国政策を批判した蘭学者らが罰せられた事件の名称を答えなさい。","a":"蛮社の獄","kana":"ばんしゃのごく","cat":"歴史","sec":"B"},{"id":630,"q":"江戸時代に、仏教伝来以前の古い日本人の考え方を明らかにしようとした学問の名称を漢字で答えなさい。","a":"国学","kana":"こくがく","cat":"歴史","sec":"B"},{"id":631,"q":"大宝律令の編纂に携わった、藤原鎌足の息子の姓名を漢字で答えなさい。","a":"藤原不比等","kana":"ふじわらのふひと","cat":"歴史","sec":"B"},{"id":632,"q":"豊臣秀吉の朝鮮侵略の際、朝鮮海軍が使用した船の名称を漢字で答えなさい。","a":"亀甲船","kana":"きっこうせん","cat":"歴史","sec":"B"},{"id":633,"q":"鎌倉時代の定期市は月に何度開かれたかを答えなさい。","a":"3回","kana":"さんかい","cat":"歴史","sec":"B"},{"id":634,"q":"縄文時代の終わりごろ大陸から伝えられた金属器のうち、祭事に使われたものの名称を漢字で答えなさい。","a":"青銅器","kana":"せいどうき","cat":"歴史","sec":"B"},{"id":635,"q":"太平洋戦争の開戦に備えて、1941年に日本がソ連と結んだ条約の名称を答えなさい。","a":"日ソ中立条約","kana":"にっそちゅうりつじょうやく","cat":"歴史","sec":"B"},{"id":636,"q":"平安時代後期に広まった、阿弥陀仏を信じれば死後に極楽浄土に行けるという仏教の教えの名称を漢字で答えなさい。","a":"浄土教（浄土信仰）","kana":"じょうどきょう","cat":"歴史","sec":"B"},{"id":637,"q":"1世紀ごろに中国から贈られた金印が、江戸時代に発見された福岡県の島の名称を漢字で答えなさい。","a":"志賀島","kana":"しかのしま","cat":"歴史","sec":"B"},{"id":638,"q":"元江戸幕府の家臣で実業家となり多くの企業の設立に関わった人物の姓名を漢字で答えなさい。","a":"渋沢栄一","kana":"しぶさわえいいち","cat":"歴史","sec":"B"},{"id":639,"q":"桓武天皇の頃、朝廷に従わなかった東北地方の人々の名称を漢字で答えなさい。","a":"蝦夷","kana":"えみし","cat":"歴史","sec":"B"},{"id":640,"q":"8世紀初頭に唐にわたり、その後日本に帰れず、唐の皇帝に一生仕えた人物の姓名を漢字で答えなさい。","a":"阿倍仲麻呂","kana":"あべのなかまろ","cat":"歴史","sec":"B"},{"id":641,"q":"後鳥羽上皇が倒そうとした、鎌倉幕府の第2代執権の姓名を漢字で答えなさい。","a":"北条義時","kana":"ほうじょうよしとき","cat":"歴史","sec":"B"},{"id":642,"q":"平安時代における貴族の住居の建築様式の名称を漢字で答えなさい。","a":"寝殿造","kana":"しんでんづくり","cat":"歴史","sec":"B"},{"id":643,"q":"日露戦争時、戦場の弟を心配して「君死にたまうことなかれ」という詩を発表した人物の姓名を漢字で答えなさい。","a":"与謝野晶子","kana":"よさのあきこ","cat":"歴史","sec":"B"},{"id":644,"q":"化政文化が流行していたときの江戸幕府第11代将軍の姓名を漢字で答えなさい。","a":"徳川家斉","kana":"とくがわいえなり","cat":"歴史","sec":"B"},{"id":645,"q":"身分が下の者が上の者を実力で倒す風潮の名称を漢字で答えなさい。","a":"下剋上（下克上）","kana":"げこくじょう","cat":"歴史","sec":"B"},{"id":646,"q":"ワカタケル大王の名が刻まれた鉄刀が出土された熊本県玉名郡の前方後円墳を漢字で答えなさい。","a":"江田船山古墳","kana":"えたふなやまこふん","cat":"歴史","sec":"B"},{"id":647,"q":"1956年にソ連との間で結ばれ、日本の国際連合加盟へとつながった条約の名称を答えなさい。","a":"日ソ共同宣言","kana":"にっそきょうどうせんげん","cat":"歴史","sec":"B"},{"id":648,"q":"明治時代、身分制度の廃止により、公家・大名は何と呼ばれるようになったか、漢字で答えなさい。","a":"華族","kana":"かぞく","cat":"歴史","sec":"B"},{"id":649,"q":"1884年、埼玉県の農民が困民党を組織して現状の改善を求めた事件の名称を漢字で答えなさい。","a":"秩父事件","kana":"ちちぶじけん","cat":"歴史","sec":"B"},{"id":650,"q":"大山古墳に埋葬されているといわれる天皇の名称を漢字で答えなさい。","a":"仁徳天皇","kana":"にんとくてんのう","cat":"歴史","sec":"B"},{"id":651,"q":"平清盛が宋との貿易のために整備した、現在の兵庫県に位置する港の名称を漢字で答えなさい。","a":"大輪田泊","kana":"おおわだのとまり","cat":"歴史","sec":"B"},{"id":652,"q":"1837年に漂流民を連れて浦賀にやってきたアメリカ船を砲撃した事件の名称を答えなさい。","a":"モリソン号事件","kana":"もりそんごうじけん","cat":"歴史","sec":"B"},{"id":653,"q":"元禄期に人形浄瑠璃や歌舞伎の脚本家で『曽根崎心中』などの作品を残した人物の姓名を漢字で答えなさい。","a":"近松門左衛門","kana":"ちかまつもんざえもん","cat":"歴史","sec":"B"},{"id":654,"q":"10世紀半ば、瀬戸内海の海賊を率いて西国を荒らしまわった、伊予国の元役人の姓名を漢字で答えなさい。","a":"藤原純友","kana":"ふじわらのすみとも","cat":"歴史","sec":"B"},{"id":655,"q":"老中松平定信による改革で、幕府の学問所で朱子学以外の講義を禁じたことを6字で答えなさい。","a":"寛政異学の禁","kana":"かんせいいがくのきん","cat":"歴史","sec":"B"},{"id":656,"q":"太平洋戦争開戦時の内閣総理大臣の姓名を漢字で答えなさい。","a":"東条英機","kana":"とうじょうひでき","cat":"歴史","sec":"B"},{"id":657,"q":"江戸時代に朝鮮との国交回復に努力し、その後朝鮮と貿易を行った藩の名称を漢字で答えなさい。","a":"対馬藩","kana":"つしまはん","cat":"歴史","sec":"B"},{"id":658,"q":"室町時代に朝鮮半島や中国沿岸を襲った日本人を中心とした武装集団の名称を漢字で答えなさい。","a":"倭寇","kana":"わこう","cat":"歴史","sec":"B"},{"id":659,"q":"大化の改新以降、6歳以上の男女に分け与えられた田の名称を漢字で答えなさい。","a":"口分田","kana":"くぶんでん","cat":"歴史","sec":"B"},{"id":660,"q":"室町時代に、易しい文章で書かれた「一寸法師」や「浦島太郎」などの物語の名称を漢字で答えなさい。","a":"御伽草子","kana":"おとぎぞうし","cat":"歴史","sec":"B"},{"id":661,"q":"日本にキリスト教を伝えたフランシスコ・ザビエルが所属していた教団の名称を答えなさい。","a":"イエズス会","kana":"いえずすかい","cat":"歴史","sec":"B"},{"id":662,"q":"1931年に日本の関東軍が南満州鉄道を爆破した場所は奉天郊外のどこであるか、漢字3字で答えなさい。","a":"柳条湖","kana":"りゅうじょうこ","cat":"歴史","sec":"B"},{"id":663,"q":"戦国大名が領国を支配するために定めた法令の名称を漢字で答えなさい。","a":"分国法（家法）","kana":"ぶんこくほう","cat":"歴史","sec":"B"},{"id":664,"q":"1972年日中共同声明に調印した内閣総理大臣の姓名を漢字で答えなさい。","a":"田中角栄","kana":"たなかかくえい","cat":"歴史","sec":"B"},{"id":665,"q":"古墳の周りなどに置かれた素焼きの土製品の名称を漢字で答えなさい。","a":"埴輪","kana":"はにわ","cat":"歴史","sec":"B"},{"id":666,"q":"長篠の戦いで活躍した鉄砲を扱う下級兵士の名称を漢字2字で答えなさい。","a":"足軽","kana":"あしがる","cat":"歴史","sec":"B"},{"id":667,"q":"1840年から1842年にかけて行われた、イギリスと清による戦争の名称を答えなさい。","a":"アヘン戦争","kana":"あへんせんそう","cat":"歴史","sec":"B"},{"id":668,"q":"万葉集に収められた貧窮問答歌を詠んだ人物の姓名を漢字で答えなさい。","a":"山上憶良","kana":"やまのうえのおくら","cat":"歴史","sec":"B"},{"id":669,"q":"現在の滋賀県大津市の比叡山に位置し、最澄が開いた天台宗の寺院の名称を漢字で答えなさい。","a":"延暦寺","kana":"えんりゃくじ","cat":"歴史","sec":"B"},{"id":670,"q":"寛政の改革で飢饉に備えて米を村に蓄えさせた制度の名称を答えなさい。","a":"囲い米の制（囲米の制）","kana":"かこいまいのせい","cat":"歴史","sec":"B"},{"id":671,"q":"1886年にイギリス船が紀伊半島沖で沈没し、日本人全員が水死した事件の名称を答えなさい。","a":"ノルマントン号事件","kana":"のるまんとんごうじけん","cat":"歴史","sec":"B"},{"id":672,"q":"1941年12月8日にイギリス軍を攻撃するために日本の陸軍が上陸した半島名を答えなさい。","a":"マレー半島","kana":"まれーはんとう","cat":"歴史","sec":"B"},{"id":673,"q":"太平洋戦争の開戦時に日本軍が攻撃したアメリカ海軍の基地が存在した場所を漢字3字で答えなさい。","a":"真珠湾","kana":"しんじゅわん","cat":"歴史","sec":"B"},{"id":674,"q":"『古事記伝』を著し、古代の日本人の考え方を明らかにしようとした人物の姓名を漢字で答えなさい。","a":"本居宣長","kana":"もとおりのりなが","cat":"歴史","sec":"B"},{"id":675,"q":"榎本武揚の尽力により、1875年にロシアとの間に結ばれた条約の名称を漢字で答えなさい。","a":"樺太・千島交換条約","kana":"からふとちしまこうかんじょうやく","cat":"歴史","sec":"B"},{"id":676,"q":"大和政権において生まれた家柄に応じて仕事が与えられる制度の名称を漢字で答えなさい。","a":"氏姓制度","kana":"しせいせいど","cat":"歴史","sec":"B"},{"id":677,"q":"1868年から1869年にかけて行われた新政府軍と旧幕府軍の戦いの名称を漢字で答えなさい。","a":"戊辰戦争","kana":"ぼしんせんそう","cat":"歴史","sec":"B"},{"id":678,"q":"有力貴族の荘園に与えられた、税を納めなくてもよい権利の名称を答えなさい。","a":"不輸の権","kana":"ふゆのけん","cat":"歴史","sec":"B"},{"id":679,"q":"オランダ語の解剖書『ターヘル・アナトミア』を翻訳した、中津藩の医者の姓名を漢字で答えなさい。","a":"前野良沢","kana":"まえのりょうたく","cat":"歴史","sec":"B"},{"id":680,"q":"文永の役の後に石塁が築かれた湾の名称を漢字で答えなさい。","a":"博多湾","kana":"はかたわん","cat":"歴史","sec":"B"},{"id":681,"q":"五街道の1つで、日本橋から内陸部を通り、近江の草津で東海道に合流する道の名称を漢字で答えなさい。","a":"中山道","kana":"なかせんどう","cat":"歴史","sec":"B"},{"id":682,"q":"1180年に源頼朝が平氏に敗れ、船で逃れることになった戦いの名称を答えなさい。","a":"石橋山の戦い","kana":"いしばしやまのたたかい","cat":"歴史","sec":"B"},{"id":683,"q":"江戸時代に五戸を一組として、年貢や犯罪の共同責任を負わせる仕組みの名称を漢字で答えなさい。","a":"五人組","kana":"ごにんぐみ","cat":"歴史","sec":"B"},{"id":684,"q":"領地をなかだちとして結ばれた主従関係にもとづく社会のしくみの名称を漢字4字で答えなさい。","a":"封建制度","kana":"ほうけんせいど","cat":"歴史","sec":"B"},{"id":685,"q":"律令制において、地方の特産物を都へ納める税の名称を漢字で答えなさい。","a":"調","kana":"ちょう","cat":"歴史","sec":"B"},{"id":686,"q":"朝鮮王国の時代に作られ、現在でも韓国で使用されている独自の文字の名称をカタカナで答えなさい。","a":"ハングル","kana":"はんぐる","cat":"歴史","sec":"B"},{"id":687,"q":"1858年から1859年にかけて江戸幕府が外交政策を批判する人々を処罰した出来事の名称を答えなさい。","a":"安政の大獄","kana":"あんせいのたいごく","cat":"歴史","sec":"B"},{"id":688,"q":"江戸幕府が朝廷統制のために定めた法令の名称を漢字で答えなさい。","a":"禁中並公家諸法度","kana":"きんちゅうならびにくげしょはっと","cat":"歴史","sec":"B"},{"id":689,"q":"薩摩藩・長州藩・土佐藩・肥前藩の出身者が政府の重要な役職を独占して行った政治の名称を漢字で答えなさい。","a":"藩閥政治","kana":"はんばつせいじ","cat":"歴史","sec":"B"},{"id":690,"q":"福沢諭吉が設立した、現在も続く私立学校の名称を漢字4字で答えなさい。","a":"慶應義塾","kana":"けいおうぎじゅく","cat":"歴史","sec":"B"},{"id":691,"q":"ワカタケル大王と考えられている天皇の名前を漢字で答えなさい。","a":"雄略天皇","kana":"ゆうりゃくてんのう","cat":"歴史","sec":"B"},{"id":692,"q":"明治時代のスローガンで、近代産業を興し育てることを何というか、漢字で答えなさい。","a":"殖産興業","kana":"しょくさんこうぎょう","cat":"歴史","sec":"B"},{"id":693,"q":"1960年に池田勇人内閣が発表した、経済成長を目指す計画の名称を漢字6字で答えなさい。","a":"所得倍増計画","kana":"しょとくばいぞうけいかく","cat":"歴史","sec":"B"},{"id":694,"q":"承久の乱で敗北した後鳥羽上皇が流された場所の名称を漢字で答えなさい。","a":"隠岐","kana":"おき","cat":"歴史","sec":"B"},{"id":695,"q":"化政文化の頃、『東海道中膝栗毛』などの滑稽本を残した人物の姓名を漢字で答えなさい。","a":"十返舎一九","kana":"じっぺんしゃいっく","cat":"歴史","sec":"B"},{"id":696,"q":"敵の侵入に備えて周囲に堀をめぐらせた集落の名称を漢字で答えなさい。","a":"環濠集落","kana":"かんごうしゅうらく","cat":"歴史","sec":"B"},{"id":697,"q":"1989年に崩壊した、ドイツに位置する冷戦の象徴だったものを答えなさい。","a":"ベルリンの壁","kana":"べるりんのかべ","cat":"歴史","sec":"B"},{"id":698,"q":"岩倉使節団の一員で、幕末は長州藩の中心であった人物の姓名を漢字で答えなさい。","a":"木戸孝允","kana":"きどたかよし","cat":"歴史","sec":"B"},{"id":699,"q":"甲斐の戦国大名で治水工事で有名な人物の姓名を漢字で答えなさい。","a":"武田信玄","kana":"たけだしんげん","cat":"歴史","sec":"B"},{"id":700,"q":"1989年にアメリカのブッシュとソ連のゴルバチョフが会談して、冷戦の終結が宣言された島の名称を答えなさい。","a":"マルタ島","kana":"まるたとう","cat":"歴史","sec":"B"},{"id":701,"q":"2024年7月に発行され新千円札の裏面に描かれた版画が収録されている作品名を漢字で答えなさい。","a":"富嶽三十六景","kana":"ふがくさんじゅうろっけい","cat":"歴史","sec":"B"},{"id":702,"q":"原子力の平和利用の推進を目的とした国際連合の機関の名称をアルファベットで答えなさい。","a":"IAEA","kana":"あいえーいーえー","cat":"公民","sec":"B"},{"id":703,"q":"裁判員制度における、裁判官と裁判員の人数をそれぞれ答えなさい。","a":"3人、6人","kana":"さんにん、ろくにん","cat":"公民","sec":"B"},{"id":704,"q":"南北問題の解決を目的とした国際連合の機関の名称をアルファベットで答えなさい。","a":"UNCTAD","kana":"あんくたっど","cat":"公民","sec":"B"},{"id":705,"q":"2023年に内閣府内で設置された、こどもや家庭の福祉・保健等の支援を行う行政機関の名称を答えなさい。","a":"こども家庭庁","kana":"こどもかていちょう","cat":"公民","sec":"B"},{"id":706,"q":"1955年にソ連と東ヨーロッパ諸国を中心とした社会主義国が設立した軍事同盟の名称を答えなさい。","a":"ワルシャワ条約機構","kana":"わるしゃわじょうやくきこう","cat":"歴史","sec":"B"},{"id":707,"q":"2025年の主要国首脳会議（サミット）が開催されたカナナスキスが位置する国名をカタカナで答えなさい。","a":"カナダ","kana":"かなだ","cat":"公民","sec":"B"},{"id":708,"q":"大日本帝国憲法には存在して、日本国憲法には存在しない義務を漢字で答えなさい。","a":"兵役","kana":"へいえき","cat":"公民","sec":"B"},{"id":709,"q":"円高ドル安を方向づけたプラザ合意当時の内閣総理大臣の姓名を漢字で答えなさい。","a":"中曽根康弘","kana":"なかそねやすひろ","cat":"公民","sec":"B"},{"id":710,"q":"2028年に夏季オリンピックが開催される都市名を答えなさい。","a":"ロサンゼルス","kana":"ろさんぜるす","cat":"公民","sec":"B"},{"id":711,"q":"1992年にPKO協力法が成立したことで、初めて自衛隊が派遣された国の名称を答えなさい。","a":"カンボジア","kana":"かんぼじあ","cat":"公民","sec":"B"},{"id":712,"q":"2026年冬季オリンピックの開催地を2つ答えなさい。","a":"ミラノ、コルティナダンペッツォ","kana":"みらの、こるてぃなだんぺっつぉ","cat":"公民","sec":"B"},{"id":713,"q":"「人民の人民による人民のための政治」と演説したアメリカの大統領の名前を答えなさい。","a":"（アブラハム・）リンカーン(リンカン)","kana":"りんかーん","cat":"公民","sec":"B"},{"id":714,"q":"公共機関が宗教活動を行ってはならないことを示す言葉を漢字4字で答えなさい。","a":"政教分離","kana":"せいきょうぶんり","cat":"公民","sec":"B"},{"id":715,"q":"育児のために会社などを休むことができる制度の名称を漢字で答えなさい。","a":"育児休業制度","kana":"いくじきゅうぎょうせいど","cat":"公民","sec":"B"},{"id":716,"q":"1996年に採択された、すべての核実験を禁止する条約の名称をアルファベットで答えなさい。","a":"CTBT","kana":"しーてぃーびーてぃー","cat":"公民","sec":"B"},{"id":717,"q":"長官も含め、最高裁判所の裁判官の合計人数を答えなさい。","a":"15人","kana":"じゅうごにん","cat":"公民","sec":"B"},{"id":718,"q":"中央集権に対して、国と地方が仕事や権限を分担していくことを漢字で答えなさい。","a":"地方分権","kana":"ちほうぶんけん","cat":"公民","sec":"B"},{"id":719,"q":"消費税において、一部の生活必需品の税率が据え置きで低く設定されていることの名称を漢字で答えなさい。","a":"軽減税率","kana":"けいげんぜいりつ","cat":"公民","sec":"B"},{"id":720,"q":"総務省が人口・性別・年齢・職業などについて5年ごとに行う調査の名称を漢字で答えなさい。","a":"国勢調査","kana":"こくせいちょうさ","cat":"公民","sec":"B"},{"id":721,"q":"高齢者の家庭を訪問して、日常生活の世話をする職業の名称をカタカナで答えなさい。","a":"ホームヘルパー","kana":"ほーむへるぱー","cat":"公民","sec":"B"},{"id":722,"q":"地方の財源のうち、国から地方へ使いみちを決めて支援されるお金の名称を漢字で答えなさい。","a":"国庫支出金","kana":"こっこししゅつきん","cat":"公民","sec":"B"},{"id":723,"q":"2024年7月に発行され新一万円札の裏面に描かれた建物の名称を漢字3字で答えなさい。","a":"東京駅","kana":"とうきょうえき","cat":"公民","sec":"B"},{"id":724,"q":"2014年にクリミアを併合したことでサミットから除外された国の名称を答えなさい。","a":"ロシア","kana":"ろしあ","cat":"公民","sec":"B"},{"id":725,"q":"2021年に菅内閣によって設置された、社会のデジタル化推進を図るための行政機関の名称を答えなさい。","a":"デジタル庁","kana":"でじたるちょう","cat":"公民","sec":"B"},{"id":726,"q":"大日本帝国憲法の発布日は何という祝日であるかを答えなさい。","a":"建国記念の日","kana":"けんこくきねんのひ","cat":"公民","sec":"B"},{"id":727,"q":"通常の法律の改正に比べ、厳しい手続きでの改正が求められる憲法の名称を漢字で答えなさい。","a":"硬性憲法","kana":"こうせいけんぽう","cat":"公民","sec":"B"},{"id":728,"q":"刑事裁判における、自分に不利益になる質問には返答しなくても良い権利の名称を漢字で答えなさい。","a":"黙秘権","kana":"もくひけん","cat":"公民","sec":"B"},{"id":729,"q":"プラザ合意による円高不況後に起こった好景気の名称を答えなさい。","a":"バブル景気","kana":"ばぶるけいき","cat":"公民","sec":"B"},{"id":730,"q":"実際には罪を犯していないのに、疑われたり刑罰を受けたりすることの名称を答えなさい。","a":"冤罪（えん罪）","kana":"えんざい","cat":"公民","sec":"B"},{"id":731,"q":"先進国が開発途上国に対して行う、資金や技術の援助の名称を答えなさい。","a":"ODA","kana":"おーでぃーえー","cat":"公民","sec":"B"},{"id":732,"q":"2024年元日に大地震が起こった能登半島の先端に位置する都市名を答えなさい。","a":"珠洲市","kana":"すずし","cat":"地理","sec":"B"},{"id":733,"q":"キリスト教・仏教と並び、世界三大宗教とよばれる宗教の名称を答えなさい。","a":"イスラム教","kana":"いすらむきょう","cat":"地理","sec":"B"},{"id":734,"q":"自衛隊の最高指揮監督権を持つ役職名を漢字で答えなさい。","a":"内閣総理大臣","kana":"ないかくそうりだいじん","cat":"公民","sec":"B"},{"id":735,"q":"企業の利益にかけられる国税の名称を答えなさい。","a":"法人税","kana":"ほうじんぜい","cat":"公民","sec":"B"},{"id":736,"q":"温室効果ガスについて、排出量と吸収量を計算して、排出量をゼロにするという考え方を何というか、答えなさい。","a":"カーボンニュートラル","kana":"かーぼんにゅーとらる","cat":"公民","sec":"B"},{"id":737,"q":"1991年の湾岸戦争をきっかけに翌年に制定され、自衛隊の海外派遣が可能になった法律の名称を答えなさい。","a":"PKO協力法","kana":"ぴーけーおーきょうりょくほう","cat":"公民","sec":"B"},{"id":738,"q":"多くの地方自治体で導入されている、行政の苦情を受け付け、その解決を図る役職の名称をカタカナ6字で答えなさい。","a":"オンブズマン","kana":"おんぶずまん","cat":"公民","sec":"B"},{"id":739,"q":"所得が多くなるほど税率が高くなる制度の名称を漢字6字で答えなさい。","a":"累進課税制度","kana":"るいしんかぜいせいど","cat":"公民","sec":"B"},{"id":740,"q":"顧客からの不当な要求や言動によって、従業員の就業環境が害される行為のことをカタカナで答えなさい。","a":"カスタマーハラスメント","kana":"かすたまーはらすめんと","cat":"公民","sec":"B"},{"id":741,"q":"税収の少ない地方公共団体に対して、国が使途を決めずに支援するお金の名称を漢字で答えなさい。","a":"地方交付税交付金","kana":"ちほうこうふぜいこうふきん","cat":"公民","sec":"B"},{"id":742,"q":"1949年にアメリカと西ヨーロッパ諸国で設立された軍事同盟の名称をアルファベットで答えなさい。","a":"NATO","kana":"なとー","cat":"公民","sec":"B"},{"id":743,"q":"地方自治は「何の学校である」と言われるかを漢字で答えなさい。","a":"民主主義","kana":"みんしゅしゅぎ","cat":"公民","sec":"B"},{"id":744,"q":"警察と協力して捜査を行い犯人を起訴する職業の名称を漢字で答えなさい。","a":"検察官","kana":"けんさつかん","cat":"公民","sec":"B"},{"id":745,"q":"広大な国土や多大な人口、豊富な天然資源を背景に経済発展が著しい5か国の総称をアルファベットで答えなさい。","a":"BRICS","kana":"ぶりっくす","cat":"公民","sec":"B"},{"id":746,"q":"1999年に定められた、男女が対等に活躍しともに責任を分担する社会の実現を目指した法律の名称を漢字で答えなさい。","a":"男女共同参画社会基本法","kana":"だんじょきょうどうさんかくしゃかいきほんほう","cat":"公民","sec":"B"},{"id":747,"q":"2018年に日本を含め11か国で発足し、2023年にイギリスが加盟した経済連携協定の名称をアルファベットで答えなさい。","a":"TPP","kana":"てぃーぴーぴー","cat":"公民","sec":"B"},{"id":748,"q":"署名を集めて条例の制定・廃止や監査などを求めることが出来る権利の名称を漢字5字で答えなさい。","a":"直接請求権","kana":"ちょくせつせいきゅうけん","cat":"公民","sec":"B"},{"id":749,"q":"1人の女性が一生の間に生む子どもの数の平均の名称を漢字で答えなさい。","a":"合計特殊出生率","kana":"ごうけいとくしゅしゅっしょうりつ","cat":"公民","sec":"B"},{"id":750,"q":"不景気やデフレの時、政府が公共事業を増やすとともに何を行うか、漢字2字で答えなさい。","a":"減税","kana":"げんぜい","cat":"公民","sec":"B"},{"id":751,"q":"北大西洋、カリブ海、メキシコ湾などで発生する強力な熱帯低気圧の名称をカタカナで答えなさい。","a":"ハリケーン","kana":"はりけーん","cat":"地理","sec":"C"},{"id":752,"q":"日本のデンマークとも呼ばれる安城市が位置し、矢作川が流れる平野の名称を漢字で答えなさい。","a":"岡崎平野","kana":"おかざきへいや","cat":"地理","sec":"C"},{"id":753,"q":"第一次～第三次（農林漁業、製造業、小売業など）が一体化した産業の名称を漢字で答えなさい。","a":"第六次産業","kana":"だいろくじさんぎょう","cat":"地理","sec":"C"},{"id":754,"q":"熊本県第二の都市で、三大急流である球磨川が流れ、い草の生産が盛んな都市の名称を答えなさい。","a":"八代市","kana":"やつしろし","cat":"地理","sec":"C"},{"id":755,"q":"世界最大級の石油備蓄基地が位置する鹿児島市内の地域名を漢字で答えなさい。","a":"喜入","kana":"きいれ","cat":"地理","sec":"C"},{"id":756,"q":"太平洋赤道付近から南米沿岸にかけて、低い水温が続く現象のことを答えなさい。","a":"ラニーニャ現象","kana":"らにーにゃげんしょう","cat":"地理","sec":"C"},{"id":757,"q":"地場産品であるメガネフレームの生産が行われている福井県の都市名を漢字で答えなさい。","a":"鯖江市","kana":"さばえし","cat":"地理","sec":"C"},{"id":758,"q":"駅弁のパイオニア「峠の釜めし」の容器として以前使用されていた陶磁器の名称を漢字で答えなさい。","a":"益子焼","kana":"ましこやき","cat":"地理","sec":"C"},{"id":759,"q":"効率化により低料金を実現した航空会社の名称をアルファベット3字で答えなさい。","a":"LCC","kana":"えるしーしー","cat":"地理","sec":"C"},{"id":760,"q":"九州地方有数の漁港があり、鰹節の生産も盛んな薩摩半島南部の都市名を漢字で答えなさい。","a":"枕崎市","kana":"まくらざきし","cat":"地理","sec":"C"},{"id":761,"q":"かつて大規模な炭田が広がり、財政破綻した現在ではメロンの栽培や映画祭の開催などで有名な北海道の都市名を答えなさい。","a":"夕張市","kana":"ゆうばりし","cat":"地理","sec":"C"},{"id":762,"q":"1966年に日本で初めて地熱発電が行われた岩手県の地域名を漢字で答えなさい。","a":"松川","kana":"まつかわ","cat":"地理","sec":"C"},{"id":763,"q":"国土を測量して地図をつくり、地震や水害を防ぐために国土の情報を集める機関を漢字で答えなさい。","a":"国土地理院","kana":"こくどちりいん","cat":"地理","sec":"C"},{"id":764,"q":"地域固有の魅力を体験することで観光客に伝え、地域の保全を目指す仕組みの名称をカタカナで答えなさい。","a":"エコツーリズム","kana":"えこつーりずむ","cat":"地理","sec":"C"},{"id":765,"q":"赤道という意味を持つ南米の国の名称を答えなさい。","a":"エクアドル","kana":"えくあどる","cat":"地理","sec":"C"},{"id":766,"q":"独自の生態系が発達している小笠原諸島は東洋の何と呼ばれるかをカタカナで答えなさい。","a":"ガラパゴス","kana":"がらぱごす","cat":"地理","sec":"C"},{"id":767,"q":"農家の保護を理由に輸入を制限する国に、最低限の量の輸入を義務付ける制度の名称をカタカナで答えなさい。","a":"ミニマムアクセス","kana":"みにまむあくせす","cat":"地理","sec":"C"},{"id":768,"q":"インド洋、ベンガル湾、カリブ海などで発生する強力な熱帯低気圧の名称をカタカナで答えなさい。","a":"サイクロン","kana":"さいくろん","cat":"地理","sec":"C"},{"id":769,"q":"2008年にサミットが開かれた北海道の地名を漢字で答えなさい。","a":"洞爺湖","kana":"とうやこ","cat":"地理","sec":"C"},{"id":770,"q":"水田と同様の地図記号で表される、霞ケ浦で生産が盛んな作物を答えなさい。","a":"れんこん（レンコン）","kana":"れんこん","cat":"地理","sec":"C"},{"id":771,"q":"まりもの繁殖地として有名な北海道の湖の名称を漢字で答えなさい。","a":"阿寒湖","kana":"あかんこ","cat":"地理","sec":"C"},{"id":772,"q":"訪日外国人らでにぎわう、浅草寺の門の通称を漢字2字で答えなさい。","a":"雷門","kana":"かみなりもん","cat":"地理","sec":"C"},{"id":773,"q":"利根川の最上流部に位置するダムの名称を答えなさい。","a":"矢木沢ダム","kana":"やぎさわだむ","cat":"地理","sec":"C"},{"id":774,"q":"佐賀県に位置する九州新幹線の停車駅の名称を答えなさい。","a":"新鳥栖駅","kana":"しんとすえき","cat":"地理","sec":"C"},{"id":775,"q":"地域の人口の半分以上を65歳以上の高齢者が占めるようになった集落の名称を漢字で答えなさい。","a":"限界集落","kana":"げんかいしゅうらく","cat":"地理","sec":"C"},{"id":776,"q":"十和田湖を水源として青森県内を流れ太平洋に注ぐ河川の名称を漢字で答えなさい。","a":"奥入瀬川（奥入瀬渓流）","kana":"おいらせがわ","cat":"地理","sec":"C"},{"id":777,"q":"別名蝦夷富士とも呼ばれる北海道の山の名称を漢字で答えなさい。","a":"羊蹄山","kana":"ようていざん","cat":"地理","sec":"C"},{"id":778,"q":"オホーツク海気団と衝突して、梅雨前線を形成する気団の名称を漢字で答えなさい。","a":"小笠原気団","kana":"おがさわらきだん","cat":"地理","sec":"C"},{"id":779,"q":"各地からの航空路線が集中し、乗客や貨物を中継する機能を備えた空港の名称を答えなさい。","a":"ハブ空港","kana":"はぶくうこう","cat":"地理","sec":"C"},{"id":780,"q":"土地の隆起によって形成され、河川の経路に沿って発達した地形の名称を漢字で答えなさい。","a":"河岸段丘","kana":"かがんだんきゅう","cat":"地理","sec":"C"},{"id":781,"q":"東北地方に見られる、平面の形がL字型に曲がった家の名称を答えなさい。","a":"曲屋（曲り屋・曲家・曲り家）","kana":"まがりや","cat":"地理","sec":"C"},{"id":782,"q":"イギリスから独立する際に、インドと分離独立をした国の名称を答えなさい。","a":"パキスタン","kana":"ぱきすたん","cat":"地理","sec":"C"},{"id":783,"q":"貴重な特色を持つ地質や地形を保護し、教育や地域の振興に役立てるUNESCOによる事業の名称を答えなさい。","a":"(ユネスコ)世界ジオパーク","kana":"せかいじおぱーく","cat":"地理","sec":"C"},{"id":784,"q":"夏目漱石著の『坊っちゃん』にも描かれた、愛媛県松山市の温泉の名称を漢字で答えなさい。","a":"道後温泉","kana":"どうごおんせん","cat":"地理","sec":"C"},{"id":785,"q":"毎年5月に福岡市博多で開催される祭りの名称をひらがな4字で答えなさい。","a":"どんたく","kana":"どんたく","cat":"地理","sec":"C"},{"id":786,"q":"大規模な石油備蓄基地等が位置する長崎県の列島の名称を漢字で答えなさい。","a":"五島列島","kana":"ごとうれっとう","cat":"地理","sec":"C"},{"id":787,"q":"1986年に放射能漏れ事故が発生した、現在はウクライナに位置する原子力発電所の名称を答えなさい。","a":"チョルノービリ原子力発電所","kana":"ちょるのーびりげんしりょくはつでんしょ","cat":"地理","sec":"C"},{"id":788,"q":"長良川と揖斐川に挟まれた輪中集落が位置する岐阜県の都市名を漢字で答えなさい。","a":"海津市","kana":"かいづし","cat":"地理","sec":"C"},{"id":789,"q":"太平洋赤道付近から南米沿岸にかけて、高い水温が続く現象のことを答えなさい。","a":"エルニーニョ現象","kana":"えるにーにょげんしょう","cat":"地理","sec":"C"},{"id":790,"q":"自動車の排気ガスや工場から排出した煙が太陽の光と反応して出来る有害な物質の名称を答えなさい。","a":"光化学スモッグ","kana":"こうかがくすもっぐ","cat":"地理","sec":"C"},{"id":791,"q":"愛媛県と大分県に挟まれた水道の名称を漢字で答えなさい。","a":"豊後水道","kana":"ぶんごすいどう","cat":"地理","sec":"C"},{"id":792,"q":"茨城県の鉾田市で栽培が盛んなものの名称をカタカナで答えなさい。","a":"メロン","kana":"めろん","cat":"地理","sec":"C"},{"id":793,"q":"東洋のマチュピチュとも呼ばれる、愛媛県新居浜市に位置した銅山の名称を漢字で答えなさい。","a":"別子銅山","kana":"べっしどうざん","cat":"地理","sec":"C"},{"id":794,"q":"キリスト教の中心であるサン・ピエトロ大聖堂が存在する国の名称を答えなさい。","a":"バチカン市国","kana":"ばちかんしこく","cat":"地理","sec":"C"},{"id":795,"q":"微生物の働きによって、水と二酸化炭素に分解されるプラスチックの名称を答えなさい。","a":"生分解性プラスチック","kana":"せいぶんかいせいぷらすちっく","cat":"公民","sec":"C"},{"id":796,"q":"富山県は何という花の球根栽培が盛んであるかをカタカナで答えなさい。","a":"チューリップ","kana":"ちゅーりっぷ","cat":"地理","sec":"C"},{"id":797,"q":"2025年現在で世界遺産の数が最も多い国の名前を答えなさい。","a":"イタリア","kana":"いたりあ","cat":"地理","sec":"C"},{"id":798,"q":"北海道本島の最北端の岬の名称を漢字で答えなさい。","a":"宗谷岬","kana":"そうやみさき","cat":"地理","sec":"C"},{"id":799,"q":"松島・英虞湾・瀬戸内海・天草など、限られた地域に多数の島が存在する場所の名称を漢字3字で答えなさい。","a":"多島海","kana":"たとうかい","cat":"地理","sec":"C"},{"id":800,"q":"集中豪雨などの際、泥・砂・岩などが泥水状となって一挙に斜面を流れる現象の名称を漢字で答えなさい。","a":"土石流","kana":"どせきりゅう","cat":"地理","sec":"C"},{"id":801,"q":"岩手山のふもとに広がる農場の名称を漢字で答えなさい。","a":"小岩井農場","kana":"こいわいのうじょう","cat":"地理","sec":"C"},{"id":802,"q":"房総半島と三浦半島の間に広がる水道の名称を漢字で答えなさい。","a":"浦賀水道","kana":"うらがすいどう","cat":"地理","sec":"C"},{"id":803,"q":"島原半島の北西部に広がる、干拓地がある湾の名称を漢字で答えなさい。","a":"諫早湾","kana":"いさはやわん","cat":"地理","sec":"C"},{"id":804,"q":"中部国際空港が存在し、招き猫の焼き物で有名な愛知県の都市名を漢字で答えなさい。","a":"常滑市","kana":"とこなめし","cat":"地理","sec":"C"},{"id":805,"q":"火山の噴火の際、高温の火山灰や火山ガスが高速で斜面を流れる現象の名称を漢字で答えなさい。","a":"火砕流","kana":"かさいりゅう","cat":"地理","sec":"C"},{"id":806,"q":"1959年、紀伊半島に上陸し、本州横断後に日本海へと抜けた台風の名称を漢字で答えなさい。","a":"伊勢湾台風","kana":"いせわんたいふう","cat":"地理","sec":"C"},{"id":807,"q":"高速道路の料金所で停車せずに料金を支払うことができるシステムをアルファベット3字で答えなさい。","a":"ETC","kana":"いーてぃーしー","cat":"地理","sec":"C"},{"id":808,"q":"かつてはアルミニウムの生産が盛んで、現在でもアルミサッシの生産が盛んな都道府県名を答えなさい。","a":"富山県","kana":"とやまけん","cat":"地理","sec":"C"},{"id":809,"q":"熊本県の八代海の別名を漢字で答えなさい。","a":"不知火海","kana":"しらぬいかい","cat":"地理","sec":"C"},{"id":810,"q":"広島県から流れ始め、中国山地、石見高原を通過し、日本海に注ぐ河川の名称を答えなさい。","a":"江の川","kana":"ごうのかわ","cat":"地理","sec":"C"},{"id":811,"q":"信濃川流域に位置し大規模な花火大会で知られる、新潟県第二の都市名を漢字で答えなさい。","a":"長岡市","kana":"ながおかし","cat":"地理","sec":"C"},{"id":812,"q":"鳥取県で生産される、伝統的工芸品に指定されている和紙の名称を漢字で答えなさい。","a":"因州和紙","kana":"いんしゅうわし","cat":"地理","sec":"C"},{"id":813,"q":"交通網の整備により、地方の人口や資本が大都市に吸収される現象の名称を答えなさい。","a":"ストロー現象","kana":"すとろーげんしょう","cat":"地理","sec":"C"},{"id":814,"q":"国宝の城を有する長野県人口第2位の都市名を漢字で答えなさい。","a":"松本市","kana":"まつもとし","cat":"地理","sec":"C"},{"id":815,"q":"利根川の支流であり、栃木県のほぼ中央を流れる河川の名称を漢字で答えなさい。","a":"鬼怒川","kana":"きぬがわ","cat":"地理","sec":"C"},{"id":816,"q":"江戸時代末期から江戸及び東京都において生産されているガラス細工の呼称を漢字4字で答えなさい。","a":"江戸切子","kana":"えどきりこ","cat":"地理","sec":"C"},{"id":817,"q":"和歌山県最南端の岬の名称を漢字で答えなさい。","a":"潮岬","kana":"しおのみさき","cat":"地理","sec":"C"},{"id":818,"q":"岡山県で生産されている、旧国名が名づけられた焼き物の名称を漢字で答えなさい。","a":"備前焼","kana":"びぜんやき","cat":"地理","sec":"C"},{"id":819,"q":"日本で最も面積が広い都市の名称を漢字で答えなさい。","a":"高山市","kana":"たかやまし","cat":"地理","sec":"C"},{"id":820,"q":"スカンディナヴィア半島で、氷河の浸食で形成された複雑な地形の湾や入り江の名称をカタカナで答えなさい。","a":"フィヨルド","kana":"ふぃよるど","cat":"地理","sec":"C"},{"id":821,"q":"別名薩摩富士とも呼ばれる山の名称を漢字で答えなさい。","a":"開聞岳","kana":"かいもんだけ","cat":"地理","sec":"C"},{"id":822,"q":"大分県で世界農業遺産に登録されている半島の名称を漢字で答えなさい。","a":"国東半島","kana":"くにさきはんとう","cat":"地理","sec":"C"},{"id":823,"q":"倉敷市水島地区に河口を持つ河川の名称を漢字で答えなさい。","a":"高梁川","kana":"たかはしがわ","cat":"地理","sec":"C"},{"id":824,"q":"夏の湿った季節風が中央部の山地を越え、日本海側に乾いた高温の風となって吹き降ろす現象の名称を答えなさい。","a":"フェーン現象","kana":"ふぇーんげんしょう","cat":"地理","sec":"C"},{"id":825,"q":"青森県のほぼ中央部に位置し、明治時代に軍隊が雪中で遭難する事件が起きた火山の名称を漢字で答えなさい。","a":"八甲田山","kana":"はっこうださん","cat":"地理","sec":"C"},{"id":826,"q":"東南アジアの国々の中で唯一植民地化されずに独立を保った国の名称を答えなさい。","a":"タイ","kana":"たい","cat":"地理","sec":"C"},{"id":827,"q":"応仁の乱によって一時中断したものの、1000年以上続く京都の祭りの名称を漢字で答えなさい。","a":"祇園祭","kana":"ぎおんまつり","cat":"地理","sec":"C"},{"id":828,"q":"周りを広島市に囲まれた、自動車工業の盛んな町の名称を漢字で答えなさい。","a":"府中町","kana":"ふちゅうちょう","cat":"地理","sec":"C"},{"id":829,"q":"商品の価格を下げすぎず、公正な価格で取引をする貿易の名称をカタカナで答えなさい。","a":"フェアトレード","kana":"ふぇあとれーど","cat":"公民","sec":"C"},{"id":830,"q":"通称「軍艦島」と呼ばれている長崎県の島の名称を答えなさい。","a":"端島","kana":"はしま","cat":"地理","sec":"C"},{"id":831,"q":"阪神タイガースの応援歌にも使用される、冬に神戸市北部の山から吹き下ろす風の名称を答えなさい。","a":"六甲おろし","kana":"ろっこうおろし","cat":"地理","sec":"C"},{"id":832,"q":"太平洋プレートと北アメリカプレートの境目に位置する海溝を漢字で答えなさい。","a":"日本海溝","kana":"にほんかいこう","cat":"地理","sec":"C"},{"id":833,"q":"令和5年の統計で、日本の市町村で農業産出額が最も高い都市名を漢字で答えなさい。","a":"都城市","kana":"みやこのじょうし","cat":"地理","sec":"C"},{"id":834,"q":"プラスチックなどを比較的低い温度で燃やすと発生しやすい、毒性の高い物質の名称を答えなさい。","a":"ダイオキシン","kana":"だいおきしん","cat":"公民","sec":"C"},{"id":835,"q":"イングランド・北アイルランド・スコットランドとともに、イギリスを形成する地域の名称をカタカナで答えなさい。","a":"ウェールズ","kana":"うぇーるず","cat":"地理","sec":"C"},{"id":836,"q":"人間の生活と結びついた生態系が存在する自然の名称を漢字2字で答えなさい。","a":"里山","kana":"さとやま","cat":"地理","sec":"C"},{"id":837,"q":"鹿児島湾の別名を漢字で答えなさい。","a":"錦江湾","kana":"きんこうわん","cat":"地理","sec":"C"},{"id":838,"q":"茨城県南部から千葉県北部にかけての地域で冬に吹く風の通称を答えなさい。","a":"筑波おろし","kana":"つくばおろし","cat":"地理","sec":"C"},{"id":839,"q":"千葉県習志野市に広がる干潟の名称を漢字で答えなさい。","a":"谷津干潟","kana":"やつひがた","cat":"地理","sec":"C"},{"id":840,"q":"海岸沿いがリアス海岸となっており、造船業が行われている京都府の都市名を漢字で答えなさい。","a":"舞鶴市","kana":"まいづるし","cat":"地理","sec":"C"},{"id":841,"q":"愛媛県に位置する、四国最西端の岬の名称を漢字で答えなさい。","a":"佐田岬","kana":"さだみさき","cat":"地理","sec":"C"},{"id":842,"q":"人々を襲った不幸や悲劇にまつわる場所を訪れ、過去を学ぶ観光の名称をカタカナで答えなさい。","a":"ダークツーリズム","kana":"だーくつーりずむ","cat":"地理","sec":"C"},{"id":843,"q":"洪水を防ぎ水運を良くするために、堤防やダム，放水路・調整池などを築くことの名称を漢字2字で答えなさい。","a":"治水","kana":"ちすい","cat":"地理","sec":"C"},{"id":844,"q":"2025年4月から解禁される、個人が自家用車を使って有料で乗客を運ぶ制度の名称をカタカナで答えなさい。","a":"ライドシェア","kana":"らいどしぇあ","cat":"公民","sec":"C"},{"id":845,"q":"毛織物の生産が盛んな愛知県の都市名を漢字で答えなさい。","a":"一宮市","kana":"いちのみやし","cat":"地理","sec":"C"},{"id":846,"q":"日本を東北日本と西南日本に分ける大地溝帯の名称をカタカナで答えなさい。","a":"フォッサマグナ","kana":"ふぉっさまぐな","cat":"地理","sec":"C"},{"id":847,"q":"福島県は、会津地方、中通りともう1つ何と呼ばれる地域に分類されるかを答えなさい。","a":"浜通り","kana":"はまどおり","cat":"地理","sec":"C"},{"id":848,"q":"宮崎県に位置する旭化成の企業城下町である都市の名称を漢字で答えなさい。","a":"延岡市","kana":"のべおかし","cat":"地理","sec":"C"},{"id":849,"q":"広島県で生産され、化粧道具としても人気がある伝統的工芸品の名称を漢字で答えなさい。","a":"熊野筆","kana":"くまのふで","cat":"地理","sec":"C"},{"id":850,"q":"沖縄・奄美の弦楽器で三味線のもとになったものの名称を漢字で答えなさい。","a":"三線","kana":"さんしん","cat":"地理","sec":"C"},{"id":851,"q":"『たけくらべ』『にごりえ』などを著し、以前五千円札の肖像画でもあった女性の姓名を漢字で答えなさい。","a":"樋口一葉","kana":"ひぐちいちよう","cat":"歴史","sec":"C"},{"id":852,"q":"条約改正の交渉を有利に進めるため東京に建てられた建物の名称を漢字で答えなさい。","a":"鹿鳴館","kana":"ろくめいかん","cat":"歴史","sec":"C"},{"id":853,"q":"室町時代、農民の自治組織の名称を漢字で答えなさい。","a":"惣（村）","kana":"そう","cat":"歴史","sec":"C"},{"id":854,"q":"1582年に九州のキリシタン大名がローマに派遣した使節の名称を漢字8字で答えなさい。","a":"天正遣欧少年使節","kana":"てんしょうけんおうしょうねんしせつ","cat":"歴史","sec":"C"},{"id":855,"q":"保元の乱は、後白河天皇と誰の争いによって起こったかを漢字で答えなさい。","a":"崇徳上皇","kana":"すとくじょうこう","cat":"歴史","sec":"C"},{"id":856,"q":"1808年にイギリスの軍艦が長崎港に侵入し、人質を取って薪や食料などを要求した事件の名称を答えなさい。","a":"フェートン号事件","kana":"ふぇーとんごうじけん","cat":"歴史","sec":"C"},{"id":857,"q":"江戸時代にキリスト教対策として、どの家も仏教のいずれかの宗派に所属させた制度の名称を漢字で答えなさい。","a":"寺請制度","kana":"てらうけせいど","cat":"歴史","sec":"C"},{"id":858,"q":"平塚らいてうらが1911年に創刊した女流文学雑誌の名称を漢字で答えなさい。","a":"青鞜","kana":"せいとう","cat":"歴史","sec":"C"},{"id":859,"q":"明治時代に北海道の防衛に当たった人々の名称を漢字で答えなさい。","a":"屯田兵","kana":"とんでんへい","cat":"歴史","sec":"C"},{"id":860,"q":"室町時代に能楽を大成した父子の名前を漢字で答えなさい。","a":"観阿弥、世阿弥","kana":"かんあみ、ぜあみ","cat":"歴史","sec":"C"},{"id":861,"q":"元禄文化の頃、町人の活き活きとした姿を『浮世草子』と呼ばれる作品に残した作家の姓名を漢字で答えなさい。","a":"井原西鶴","kana":"いはらさいかく","cat":"歴史","sec":"C"},{"id":862,"q":"大和政権の豪族で仏教の受け入れをめぐり蘇我氏と争った一族の名称を漢字で答えなさい。","a":"物部氏","kana":"もののべし","cat":"歴史","sec":"C"},{"id":863,"q":"聖武天皇の皇后が創設した、孤児を受け入れ、保護する施設の名称を漢字で答えなさい。","a":"悲田院","kana":"ひでんいん","cat":"歴史","sec":"C"},{"id":864,"q":"1051年前九年の役、1083年後三年の役において、東国の武士を率いて争いをしずめた人物の姓名を答えなさい。","a":"源義家","kana":"みなもとのよしいえ","cat":"歴史","sec":"C"},{"id":865,"q":"江戸時代に甲州街道の終着点であった場所を漢字で答えなさい。","a":"下諏訪","kana":"しもすわ","cat":"歴史","sec":"C"},{"id":866,"q":"北京郊外で起こった、日中戦争のきっかけとなった事件の名称を漢字で答えなさい。","a":"盧溝橋事件","kana":"ろこうきょうじけん","cat":"歴史","sec":"C"},{"id":867,"q":"民族紛争が続いた、ヨーロッパの火薬庫と呼ばれていた半島の名称を答えなさい。","a":"バルカン半島","kana":"ばるかんはんとう","cat":"歴史","sec":"C"},{"id":868,"q":"日本海海戦で日本海軍を率いてロシア軍に勝利した人物の姓名を漢字で答えなさい。","a":"東郷平八郎","kana":"とうごうへいはちろう","cat":"歴史","sec":"C"},{"id":869,"q":"松平定信によって設立された幕府直轄の学問所の名称を漢字で答えなさい。","a":"昌平坂学問所","kana":"しょうへいざかがくもんじょ","cat":"歴史","sec":"C"},{"id":870,"q":"1871年、郵便制度確立に尽力した人物の姓名を漢字で答えなさい。","a":"前島密","kana":"まえじまひそか","cat":"歴史","sec":"C"},{"id":871,"q":"1946年に群馬県にある旧石器時代の遺跡を発見した考古学者の姓名を漢字で答えなさい。","a":"相沢忠洋","kana":"あいざわただひろ","cat":"歴史","sec":"C"},{"id":872,"q":"1927年に日本で初めて開通した地下鉄はどことどこの間を結んだか、双方を漢字で答えなさい。","a":"上野、浅草","kana":"うえの、あさくさ","cat":"歴史","sec":"C"},{"id":873,"q":"江戸幕府が朝廷の監視と近畿の治安維持のために設置した役職の名称を漢字で答えなさい。","a":"京都所司代","kana":"きょうとしょしだい","cat":"歴史","sec":"C"},{"id":874,"q":"松前藩のあくどい交易に対して抵抗し、騙されて殺されたアイヌの族長の名前を答えなさい。","a":"シャクシャイン","kana":"しゃくしゃいん","cat":"歴史","sec":"C"},{"id":875,"q":"西郷隆盛や木戸孝允、大隈重信らが就任した、明治政府の中心となった役職の名称を漢字2字で答えなさい。","a":"参議","kana":"さんぎ","cat":"歴史","sec":"C"},{"id":876,"q":"桃山文化を代表する画家で多くの障壁画を描いた人物の姓名を漢字で答えなさい。","a":"狩野永徳","kana":"かのうえいとく","cat":"歴史","sec":"C"},{"id":877,"q":"10世紀末に極楽浄土に行くための手引き書ともいうべき『往生要集』を著した人物の姓名を漢字で答えなさい。","a":"源信","kana":"げんしん","cat":"歴史","sec":"C"},{"id":878,"q":"鎌倉幕府三代将軍である源実朝によってつくられた和歌集の名称を漢字で答えなさい。","a":"金槐和歌集","kana":"きんかいわかしゅう","cat":"歴史","sec":"C"},{"id":879,"q":"現在の福岡県に設置されていた、律令制において九州地方を管理する行政機関の名称を漢字で答えなさい。","a":"大宰府","kana":"だざいふ","cat":"歴史","sec":"C"},{"id":880,"q":"1600年にリーフデ号で漂着したウィリアム・アダムズが徳川家康に与えられた姓名を漢字で答えなさい。","a":"三浦按針","kana":"みうらあんじん","cat":"歴史","sec":"C"},{"id":881,"q":"明治時代に官営の富岡製糸場で技師を務めたフランス人の名前を答えなさい。","a":"ブリュナ(ポール・ブリューナ)","kana":"ぶりゅな","cat":"歴史","sec":"C"},{"id":882,"q":"平安時代の尾張国の国司で、規定以上の税を取り立て訴えられた人物の姓名を漢字で答えなさい。","a":"藤原元命","kana":"ふじわらのもとなが","cat":"歴史","sec":"C"},{"id":883,"q":"中国共産党の指導者で中華人民共和国を樹立し国家主席となった人物の姓名を漢字で答えなさい。","a":"毛沢東","kana":"もうたくとう","cat":"歴史","sec":"C"},{"id":884,"q":"長崎へ入港するオランダ船がもたらした情報をオランダ商館長が幕府に報告した資料の名称を答えなさい。","a":"オランダ風説書","kana":"おらんだふうせつがき","cat":"歴史","sec":"C"},{"id":885,"q":"五稜郭の戦いで旧幕府軍として戦い、後に初代逓信大臣に就任した人物の姓名を漢字で答えなさい。","a":"榎本武揚","kana":"えのもとたけあき","cat":"歴史","sec":"C"},{"id":886,"q":"大山古墳などが含まれ、世界遺産にも登録されている古墳群の名称を漢字で答えなさい。","a":"百舌鳥・古市古墳群","kana":"もずふるいちこふんぐん","cat":"歴史","sec":"C"},{"id":887,"q":"江戸時代の徳川御三家のうち、参勤交代を免除され当主が江戸に常駐していた藩の名称を漢字で答えなさい。","a":"水戸藩","kana":"みとはん","cat":"歴史","sec":"C"},{"id":888,"q":"866年、皇族以外の人臣として初めて摂政の座に就いた人物の姓名を漢字で答えなさい。","a":"藤原良房","kana":"ふじわらのよしふさ","cat":"歴史","sec":"C"},{"id":889,"q":"明治天皇から大日本帝国憲法を授けられた、第二代内閣総理大臣の姓名を漢字で答えなさい。","a":"黒田清隆","kana":"くろだきよたか","cat":"歴史","sec":"C"},{"id":890,"q":"三世紀ごろ中国の魏から邪馬台国の卑弥呼が授かった称号を漢字で答えなさい。","a":"親魏倭王","kana":"しんぎわおう","cat":"歴史","sec":"C"},{"id":891,"q":"日本書紀の編纂を行った、天武天皇の息子の名前を漢字で答えなさい。","a":"舎人親王","kana":"とねりしんのう","cat":"歴史","sec":"C"},{"id":892,"q":"源義経と源義仲による戦いの舞台となった京都の河川の名称を漢字で答えなさい。","a":"宇治川","kana":"うじがわ","cat":"歴史","sec":"C"},{"id":893,"q":"887年に臣下として初めて関白となった人物の姓名を漢字で答えなさい。","a":"藤原基経","kana":"ふじわらのもとつね","cat":"歴史","sec":"C"},{"id":894,"q":"キリスト教徒の立場で日露戦争に反対した人物の姓名を漢字で答えなさい。","a":"内村鑑三","kana":"うちむらかんぞう","cat":"歴史","sec":"C"},{"id":895,"q":"のぼりがまでつくられ、硬くて壊れにくく水漏れが少ないという性質をもつ土器の名称を漢字で答えなさい。","a":"須恵器","kana":"すえき","cat":"歴史","sec":"C"},{"id":896,"q":"天台宗や真言宗など、秘密の教義や儀礼を伝承する仏教の名称を漢字で答えなさい。","a":"密教","kana":"みっきょう","cat":"歴史","sec":"C"},{"id":897,"q":"11世紀後半、藤原氏を抑えて自ら政治を行い、摂関政治を終わらせた天皇を漢字で答えなさい。","a":"後三条天皇","kana":"ごさんじょうてんのう","cat":"歴史","sec":"C"},{"id":898,"q":"1392年に朝鮮王国を建国した人物の姓名を漢字で答えなさい。","a":"李成桂","kana":"りせいけい","cat":"歴史","sec":"C"},{"id":899,"q":"明治時代のように、強い政府をつくり命令を中央から全国へ伝える体制の名称を漢字4字で答えなさい。","a":"中央集権","kana":"ちゅうおうしゅうけん","cat":"歴史","sec":"C"},{"id":900,"q":"平安時代後期に極楽浄土への手引書として源信が著した書物の名称を漢字で答えなさい。","a":"往生要集","kana":"おうじょうようしゅう","cat":"歴史","sec":"C"},{"id":901,"q":"1914年にオーストリア皇太子が暗殺され、第一次世界大戦のきっかけとなった事件の名称を答えなさい。","a":"サラエボ事件","kana":"さらえぼじけん","cat":"歴史","sec":"C"},{"id":902,"q":"10世紀中ごろ、都で浄土教を説き、庶民に広めた僧の名前を漢字で答えなさい。","a":"空也","kana":"くうや","cat":"歴史","sec":"C"},{"id":903,"q":"1862年に薩摩藩がイギリス人を殺傷した事件の名称を漢字で答えなさい。","a":"生麦事件","kana":"なまむぎじけん","cat":"歴史","sec":"C"},{"id":904,"q":"江戸時代後期、千島列島を探検した人物の姓名を漢字で答えなさい。","a":"近藤重蔵","kana":"こんどうじゅうぞう","cat":"歴史","sec":"C"},{"id":905,"q":"日英同盟の解消につながった、1921～22年に海軍を軍縮するための会議の名称を答えなさい。","a":"ワシントン会議","kana":"わしんとんかいぎ","cat":"歴史","sec":"C"},{"id":906,"q":"天武天皇が持統天皇の病気回復を願って建立した寺院の名称を漢字で答えなさい。","a":"薬師寺","kana":"やくしじ","cat":"歴史","sec":"C"},{"id":907,"q":"1910年に天皇暗殺計画の疑いで社会主義者が逮捕され、処刑された事件の名称を漢字で答えなさい。","a":"大逆事件","kana":"たいぎゃくじけん","cat":"歴史","sec":"C"},{"id":908,"q":"大阪で適塾を開き、福沢諭吉や橋本左内らを輩出した人物の姓名を漢字で答えなさい。","a":"緒方洪庵","kana":"おがたこうあん","cat":"歴史","sec":"C"},{"id":909,"q":"江戸時代に東廻り航路と西廻り航路を整備して物流の改善に貢献した人物の姓名を答えなさい。","a":"河村瑞賢","kana":"かわむらずいけん","cat":"歴史","sec":"C"},{"id":910,"q":"1978年に日中平和友好条約を締結した内閣総理大臣の姓名を漢字で答えなさい。","a":"福田赳夫","kana":"ふくだたけお","cat":"歴史","sec":"C"},{"id":911,"q":"元寇の際、自分の戦いを記録した絵巻物をつくらせた御家人の姓名を漢字で答えなさい。","a":"竹崎季長","kana":"たけざきすえなが","cat":"歴史","sec":"C"},{"id":912,"q":"江戸時代に全国を歩いて測量して海岸線の正確な地図をつくった人物の姓名を漢字で答えなさい。","a":"伊能忠敬","kana":"いのうただたか","cat":"歴史","sec":"C"},{"id":913,"q":"1945年2月に米ソ英の首脳が第二次世界大戦の終結などを相談した会談の名称を答えなさい。","a":"ヤルタ会談","kana":"やるたかいだん","cat":"歴史","sec":"C"},{"id":914,"q":"化政文化の頃、長編小説である『南総里見八犬伝』を著した作家の姓名を漢字で答えなさい。","a":"滝沢馬琴","kana":"たきざわばきん","cat":"歴史","sec":"C"},{"id":915,"q":"1868年に起こった、京都での旧幕府軍と新政府軍の戦いの名称を答えなさい。","a":"鳥羽・伏見の戦い","kana":"とばふしみのたたかい","cat":"歴史","sec":"C"},{"id":916,"q":"1972年に発見された、女性や四神の色彩豊かな壁画で有名な古墳の名称を漢字で答えなさい。","a":"高松塚古墳","kana":"たかまつづかこふん","cat":"歴史","sec":"C"},{"id":917,"q":"後鳥羽上皇の命令によって編纂された勅撰和歌集の名称を漢字で答えなさい。","a":"新古今和歌集","kana":"しんこきんわかしゅう","cat":"歴史","sec":"C"},{"id":918,"q":"律令政治の中心となる中央の仕組みの名称を漢字4字で答えなさい。","a":"二官八省","kana":"にかんはっしょう","cat":"歴史","sec":"C"},{"id":919,"q":"江戸幕府の八代将軍が、貧しい人の治療のために作った医療施設の名称を漢字で答えなさい。","a":"小石川養生所","kana":"こいしかわようじょうしょ","cat":"歴史","sec":"C"},{"id":920,"q":"室町時代、酒屋と並んで金融業に従事していた業者の名称を漢字で答えなさい。","a":"土倉","kana":"どそう","cat":"歴史","sec":"C"},{"id":921,"q":"668年に滅ぶまで朝鮮半島北部を支配した国の名称を漢字で答えなさい。","a":"高句麗","kana":"こうくり","cat":"歴史","sec":"C"},{"id":922,"q":"昭和初期に東京市内で急速に広まった、市内どこへ行くにも1円均一の乗り物の名称を答えなさい。","a":"円タク","kana":"えんたく","cat":"歴史","sec":"C"},{"id":923,"q":"8世紀初め、藤原不比等が飛鳥から奈良に移した藤原氏の氏寺の名称を漢字で答えなさい。","a":"興福寺","kana":"こうふくじ","cat":"歴史","sec":"C"},{"id":924,"q":"平城京の中央を南北に走る大きな道の名称を漢字で答えなさい。","a":"朱雀大路","kana":"すざくおおじ","cat":"歴史","sec":"C"},{"id":925,"q":"江戸幕府の八代将軍が行った改革で設置された、消防組織の名称を漢字で答えなさい。","a":"町火消","kana":"まちびけし","cat":"歴史","sec":"C"},{"id":926,"q":"慶長遣欧使節として渡航した伊達政宗の家臣の姓名を漢字で答えなさい。","a":"支倉常長","kana":"はせくらつねなが","cat":"歴史","sec":"C"},{"id":927,"q":"韓国統監府の初代統監であった伊藤博文を暗殺した人物の姓名を漢字で答えなさい。","a":"安重根","kana":"あんじゅうこん","cat":"歴史","sec":"C"},{"id":928,"q":"江華島事件を口実に、日本が朝鮮と結んだ不平等条約の名称を漢字で答えなさい。","a":"日朝修好条規","kana":"にっちょうしゅうこうじょうき","cat":"歴史","sec":"C"},{"id":929,"q":"『蟹工船』など、労働者や農民の目から見た資本主義社会の矛盾を描いた文学の名称を答えなさい。","a":"プロレタリア文学","kana":"ぷろれたりあぶんがく","cat":"歴史","sec":"C"},{"id":930,"q":"憲法発布の翌年である1890年に日本の教育の基本として発布されたものの名称を漢字で答えなさい。","a":"教育勅語","kana":"きょういくちょくご","cat":"歴史","sec":"C"},{"id":931,"q":"鎌倉幕府の機関で、現在の裁判所の役割を担った機関の名称を漢字で答えなさい。","a":"問注所","kana":"もんちゅうじょ","cat":"歴史","sec":"C"},{"id":932,"q":"江戸時代後期、樺太が島であることを確認した人物の姓名を漢字で答えなさい。","a":"間宮林蔵","kana":"まみやりんぞう","cat":"歴史","sec":"C"},{"id":933,"q":"18世紀後半、浅間山の噴火を原因として起こった大飢饉の名称を答えなさい。","a":"天明の大飢饉","kana":"てんめいのだいききん","cat":"歴史","sec":"C"},{"id":934,"q":"豊臣秀吉の朝鮮侵略の際、活躍した朝鮮の水軍武将の姓名を漢字で答えなさい。","a":"李舜臣","kana":"りしゅんしん","cat":"歴史","sec":"C"},{"id":935,"q":"貴族の屋敷のふすまや屏風に描かれた、やわらかい線で日本の風物を描いた絵の名称を漢字で答えなさい。","a":"大和絵","kana":"やまとえ","cat":"歴史","sec":"C"},{"id":936,"q":"1792年ロシアのラクスマンに帯同して、日本へ戻ってきた漂流民の名前を漢字で答えなさい。","a":"大黒屋光太夫","kana":"だいこくやこうだゆう","cat":"歴史","sec":"C"},{"id":937,"q":"磨製石器で武器に使用された石の名称を漢字で答えなさい。","a":"黒曜石","kana":"こくようせき","cat":"歴史","sec":"C"},{"id":938,"q":"東大寺に存在する正倉院の建築様式の名称を漢字で答えなさい。","a":"校倉造","kana":"あぜくらづくり","cat":"歴史","sec":"C"},{"id":939,"q":"1869年に戊辰戦争の最後で旧幕府軍が立てこもった城の名称を漢字で答えなさい。","a":"五稜郭","kana":"ごりょうかく","cat":"歴史","sec":"C"},{"id":940,"q":"倶利伽羅峠の戦いで平氏に勝った源氏の武将の姓名を漢字で答えなさい。","a":"源義仲（木曽義仲）","kana":"みなもとのよしなか","cat":"歴史","sec":"C"},{"id":941,"q":"現在の和歌山県高野山に位置し、空海によって開かれた真言宗の寺院の名称を漢字で答えなさい。","a":"金剛峯寺","kana":"こんごうぶじ","cat":"歴史","sec":"C"},{"id":942,"q":"聖武天皇の皇后が創設した、貧しい病人を治療する医療施設の名称を漢字で答えなさい。","a":"施薬院","kana":"せやくいん","cat":"歴史","sec":"C"},{"id":943,"q":"1946年に旧石器が発掘され、旧石器時代の存在を明らかにした群馬県の遺跡の名称を漢字で答えなさい。","a":"岩宿遺跡","kana":"いわじゅくいせき","cat":"歴史","sec":"C"},{"id":944,"q":"浮世絵の創始者で肉筆画の『見返り美人図』などの作品を残した画家の姓名を漢字で答えなさい。","a":"菱川師宣","kana":"ひしかわもろのぶ","cat":"歴史","sec":"C"},{"id":945,"q":"江戸時代、キリスト教徒かどうかを見分けるために行われたことを漢字で答えなさい。","a":"絵踏","kana":"えふみ","cat":"歴史","sec":"C","note":"※踏絵は不可"},{"id":946,"q":"1891年、ロシア皇太子が滋賀県で日本の警察官に切りつけられた事件の名称を漢字で答えなさい。","a":"大津事件","kana":"おおつじけん","cat":"歴史","sec":"C"},{"id":947,"q":"鎌倉幕府の三代将軍であった源実朝が暗殺された場所を漢字で答えなさい。","a":"鶴岡八幡宮","kana":"つるがおかはちまんぐう","cat":"歴史","sec":"C"},{"id":948,"q":"松下村塾出身で、徴兵令などを先導した、第3代内閣総理大臣の姓名を漢字で答えなさい。","a":"山縣有朋","kana":"やまがたありとも","cat":"歴史","sec":"C"},{"id":949,"q":"安土桃山時代に京都で歌舞伎踊りを始めた人物の名前を漢字で答えなさい。","a":"出雲阿国","kana":"いずものおくに","cat":"歴史","sec":"C"},{"id":950,"q":"「世界の記憶」に登録されている、藤原道長の著した日記の名称を漢字で答えなさい。","a":"御堂関白記","kana":"みどうかんぱくき","cat":"歴史","sec":"C"},{"id":951,"q":"社会保険の1つである介護保険が導入された年を西暦で答えなさい。","a":"2000年","kana":"にせんねん","cat":"公民","sec":"C"},{"id":952,"q":"介護の計画を立てて、施設などとの連絡や調整を行う職業の名称をカタカナで答えなさい。","a":"ケアマネージャー","kana":"けあまねーじゃー","cat":"公民","sec":"C"},{"id":953,"q":"家族の介護や世話を日常的に行っている子どもの名称をカタカナで答えなさい。","a":"ヤングケアラー","kana":"やんぐけあらー","cat":"公民","sec":"C"},{"id":954,"q":"社会的・文化的に生み出された性差に関する常識をなくそうとする考え方の名称をカタカナで答えなさい。","a":"ジェンダーフリー","kana":"じぇんだーふりー","cat":"公民","sec":"C"},{"id":955,"q":"2026年に開催されるサッカー・ワールドカップ開催国の3か国を答えなさい。","a":"アメリカ・カナダ・メキシコ","kana":"あめりか・かなだ・めきしこ","cat":"公民","sec":"C"},{"id":956,"q":"裁判の内容などを他人へ漏らしてはならないという裁判員の義務の名称を漢字で答えなさい。","a":"守秘義務","kana":"しゅひぎむ","cat":"公民","sec":"C"},{"id":957,"q":"高齢者や障害者が隔離されることなく普通に暮らせる社会づくりを目指す考え方をカタカナで答えなさい。","a":"ノーマライゼーション","kana":"のーまらいぜーしょん","cat":"公民","sec":"C"},{"id":958,"q":"原則毎年開催される、国連気候変動枠組条約締約国会議の略称をアルファベットで答えなさい。","a":"COP","kana":"こっぷ","cat":"公民","sec":"C"},{"id":959,"q":"2032年に夏季オリンピックが開催されることになった都市名を答えなさい。","a":"ブリスベン","kana":"ぶりすべん","cat":"公民","sec":"C"},{"id":960,"q":"労働環境や労働条件の改善を目的とした国際連合の機関の名称をアルファベットで答えなさい。","a":"ILO","kana":"あいえるおー","cat":"公民","sec":"C"},{"id":961,"q":"2025年7月にイギリス政府が選挙権を得られる年齢を何歳に引き下げる方針を発表したかを答えなさい。","a":"16歳","kana":"じゅうろくさい","cat":"公民","sec":"C"},{"id":962,"q":"日本国憲法第1章に記載された、天皇家に関わる法律の名称を漢字で答えなさい。","a":"皇室典範","kana":"こうしつてんぱん","cat":"公民","sec":"C"},{"id":963,"q":"税負担者は、等しく税金を支払うべきであるという考え方を漢字5字で答えなさい。","a":"水平的公平","kana":"すいへいてきこうへい","cat":"公民","sec":"C"},{"id":964,"q":"発展途上国に日本人を派遣して、現地の発展を援助する機関の名称をアルファベット4字で答えなさい。","a":"JICA","kana":"じゃいか","cat":"公民","sec":"C"},{"id":965,"q":"かつて国連難民高等弁務官を務めた日本人女性の姓名を漢字で答えなさい。","a":"緒方貞子","kana":"おがたさだこ","cat":"公民","sec":"C"},{"id":966,"q":"フルタイムで就業していても貧困から抜け出せない就業者を指す言葉をカタカナで答えなさい。","a":"ワーキングプア","kana":"わーきんぐぷあ","cat":"公民","sec":"C"},{"id":967,"q":"2001年のアメリカ同時多発テロを受け、首謀者が隠れているとしてアメリカなどが空爆した国の名称を答えなさい。","a":"アフガニスタン","kana":"あふがにすたん","cat":"公民","sec":"C"},{"id":968,"q":"サッカー・ワールドカップにおいて、初の合同開催を行った2か国を両方答えなさい。","a":"日本、韓国（大韓民国）","kana":"にほん・かんこく","cat":"公民","sec":"C"},{"id":969,"q":"発展途上国同士で経済的な格差が広がっている問題の名称を漢字で答えなさい。","a":"南南問題","kana":"なんなんもんだい","cat":"公民","sec":"C"},{"id":970,"q":"君主によって制定された憲法の名称を漢字で答えなさい。","a":"欽定憲法","kana":"きんていけんぽう","cat":"公民","sec":"C"},{"id":971,"q":"特定の政党を支持しない有権者の名称を漢字4字で答えなさい。","a":"無党派層","kana":"むとうはそう","cat":"公民","sec":"C"},{"id":972,"q":"ドルと円の交換比率が日々変化する変動相場制に移行した年号を答えなさい。","a":"1973年","kana":"せんきゅうひゃくななじゅうさんねん","cat":"公民","sec":"C"},{"id":973,"q":"現在様々議論されている、インターネット上の個人に関する情報の削除を求める権利の名称を答えなさい。","a":"忘れられる権利","kana":"わすれられるけんり","cat":"公民","sec":"C"},{"id":974,"q":"東京の築地にあった東京都中央卸売市場の移転先の地名を漢字2字で答えなさい。","a":"豊洲","kana":"とよす","cat":"公民","sec":"C"},{"id":975,"q":"2025年7月に実施された参議院選挙で当選した議員の人数を答えなさい。","a":"125名","kana":"ひゃくにじゅうごめい","cat":"公民","sec":"C"},{"id":976,"q":"独自のアイデアや技術をもとにして、新しいサービスやビジネスを展開する企業の名称を答えなさい。","a":"ベンチャー企業","kana":"べんちゃーきぎょう","cat":"公民","sec":"C"},{"id":977,"q":"選挙の際、公約として掲げられるものが明示化されたものの名称をカタカナで答えなさい。","a":"マニフェスト","kana":"まにふぇすと","cat":"公民","sec":"C"},{"id":978,"q":"戦争や紛争による難民の保護や支援活動を目的とした国際連合の組織の名称をアルファベットで答えなさい。","a":"UNHCR","kana":"ゆーえぬえいちしーあーる","cat":"公民","sec":"C"},{"id":979,"q":"2023年3月に京都市へ移転した、文部科学省の外局である機関の名称を漢字で答えなさい。","a":"文化庁","kana":"ぶんかちょう","cat":"公民","sec":"C"},{"id":980,"q":"1989年に消費税が初めて導入されたときの内閣総理大臣の姓名を漢字で答えなさい。","a":"竹下登","kana":"たけしたのぼる","cat":"公民","sec":"C"},{"id":981,"q":"コンピューターによって、店舗の商品管理や売上情報を集約して活用するシステムの名称を答えなさい。","a":"POSシステム","kana":"ぽすしすてむ","cat":"公民","sec":"C"},{"id":982,"q":"国際司法裁判所が設置されているオランダの都市名を答えなさい","a":"ハーグ","kana":"はーぐ","cat":"公民","sec":"C"},{"id":983,"q":"冷戦終結が宣言された1989年のマルタ会談に出席したソ連代表の名前を答えなさい。","a":"ゴルバチョフ","kana":"ごるばちょふ","cat":"歴史","sec":"C"},{"id":984,"q":"被疑者や被告人が捜査に協力すれば、求刑を軽くしたり起訴を見送ったりする制度の名称を漢字で答えなさい。","a":"司法取引","kana":"しほうとりひき","cat":"公民","sec":"C"},{"id":985,"q":"ASEANに日本などを加えた計15か国で2022年に発効した経済連携協定の名称をアルファベットで答えなさい。","a":"RCEP","kana":"あーるせっぷ","cat":"公民","sec":"C"},{"id":986,"q":"2000年に発行された二千円札の表面に描かれた、首里城に存在する建築物の名称を漢字で答えなさい。","a":"守礼門","kana":"しゅれいもん","cat":"公民","sec":"C"},{"id":987,"q":"2025年7月現在、EUの加盟国数を算用数字で答えなさい。","a":"27","kana":"にじゅうなな","cat":"公民","sec":"C"},{"id":988,"q":"国際連合の旗で地球の周囲を囲む、平和の象徴である植物の名称をカタカナで答えなさい。","a":"オリーブ","kana":"おりーぶ","cat":"公民","sec":"C"},{"id":989,"q":"大量破壊兵器を持つとして、2003年にアメリカなどが戦争を仕掛けた国の名称を答えなさい。","a":"イラク","kana":"いらく","cat":"公民","sec":"C"},{"id":990,"q":"15歳以上65歳未満の人口を何というか、漢字で答えなさい。","a":"生産年齢人口","kana":"せいさんねんれいじんこう","cat":"公民","sec":"C"},{"id":991,"q":"1962年にソ連がある国にミサイル基地を建設しようとしたことで起こった出来事の名称を答えなさい。","a":"キューバ危機","kana":"きゅーばきき","cat":"歴史","sec":"C"},{"id":992,"q":"先進国よりも南に位置することが多い、新興国や発展途上国の総称をカタカナで答えなさい。","a":"グローバルサウス","kana":"ぐろーばるさうす","cat":"公民","sec":"C"},{"id":993,"q":"2024年4月から新設された、深刻な暑さが予測される際に発表される警報の名称を答えなさい。","a":"熱中症特別警戒アラート","kana":"ねっちゅうしょうとくべつけいかいあらーと","cat":"公民","sec":"C"},{"id":994,"q":"1997年にイギリスから中国に返還された都市の名称を漢字2字で答えなさい。","a":"香港","kana":"ほんこん","cat":"地理","sec":"C"},{"id":995,"q":"大きな経済力を持つ者は、より多くの税金を支払うべきであるという考え方を漢字5字で答えなさい。","a":"垂直的公平","kana":"すいちょくてきこうへい","cat":"公民","sec":"C"},{"id":996,"q":"2025年11月に東京で実際される予定の聴覚障がい者のための国際スポーツ大会の名称をカタカナで答えなさい。","a":"デフリンピック","kana":"でふりんぴっく","cat":"公民","sec":"C"},{"id":997,"q":"軍人ではない人間が軍隊を指揮する仕組みの名称をカタカナで答えなさい。","a":"シビリアンコントロール","kana":"しびりあんこんとろーる","cat":"公民","sec":"C"},{"id":998,"q":"多くの情報から何が正しいかどうかを判断し、必要な情報を取り出し利用する力の名称をカタカナで答えなさい。","a":"メディアリテラシー","kana":"めでぃありてらしー","cat":"公民","sec":"C"},{"id":999,"q":"給料からあらかじめ税金や保険料を引く制度の名称を漢字6字で答えなさい。","a":"源泉徴収制度","kana":"げんせんちょうしゅうせいど","cat":"公民","sec":"C"},{"id":1000,"q":"1997年に制定された、開発が環境に与える影響の事前調査に関する法律の名称を答えなさい。","a":"環境アセスメント法","kana":"かんきょうあせすめんとほう","cat":"公民","sec":"C"}]</script>
+<script>
+(function(){
+'use strict';
+/* ---------- data ---------- */
+const RAW = JSON.parse(document.getElementById('quiz-data').textContent);
+const BY_ID = new Map(RAW.map(x=>[x.id,x]));
+const CATS = ['地理','歴史','公民'];
+const KEY = 'gakuin1000_v1';
+const $ = id=>document.getElementById(id);
+
+/* ---------- state ---------- */
+const defaults = ()=>({
+  ver:1, items:{}, days:{}, overrides:{}, badges:[], cursor:1,
+  settings:{name:'こうせい', per:20, goal:20, gap:3, readQ:true, readA:true, voice:true, autoMic:true, charVoice:true, sfx:true, rate:1, voiceName:'', rFrom:1, rTo:1000, cats:['地理','歴史','公民'], order:'seq'}
+});
+let S = defaults();
+function load(){ try{ const j = localStorage.getItem(KEY); if(j){ const o = JSON.parse(j); S = Object.assign(defaults(), o); S.settings = Object.assign(defaults().settings, o.settings||{}); } }catch(e){} }
+let saveTimer=null;
+function save(){ clearTimeout(saveTimer); saveTimer=setTimeout(()=>{ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }, 150); }
+load();
+
+const todayStr = ()=>{ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const addDays = (s,n)=>{ const d=new Date(s+'T00:00:00'); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+function item(id){ return BY_ID.get(id); }
+function eff(id){ const b=item(id); const o=S.overrides[id]; return o? Object.assign({},b,o): b; }
+function rec(id){ return S.items[id] || (S.items[id]={c:0,w:0,s:0,box:0,due:null,lw:null,lc:null}); }
+function hasRec(id){ return !!S.items[id]; }
+function isWeak(id){ const r=S.items[id]; return !!r && r.w>0 && r.s<2; }
+function isLearned(id){ const r=S.items[id]; return !!r && r.c>0 && (r.w===0 ? r.c>=1 : r.s>=2); }
+function isFixed(id){ const r=S.items[id]; return !!r && r.w>0 && r.s>=2; }
+function dayRec(){ const t=todayStr(); return S.days[t] || (S.days[t]={n:0,ok:0,ng:0}); }
+
+/* ---------- text helpers ---------- */
+const kataToHira = s=>s.replace(/[ァ-ヶ]/g, ch=>String.fromCharCode(ch.charCodeAt(0)-0x60));
+function norm(s){ return kataToHira((s||'').normalize('NFKC')).replace(/[\s　、。，．・･,.\-ー〜~!?！？「」『』（）()\[\]【】]/g,'').toLowerCase(); }
+function normKeepLong(s){ return kataToHira((s||'').normalize('NFKC')).replace(/[\s　、。，．・･,.〜~!?！？「」『』（）()\[\]【】]/g,'').toLowerCase(); }
+function variants(a){
+  const out=new Set();
+  const base=(a||'').normalize('NFKC');
+  out.add(base);
+  out.add(base.replace(/[（(][^）)]*[）)]/g,''));            // drop parenthesised part
+  out.add(base.replace(/[（(]([^）)]*)[）)]/g,'$1'));         // keep inside, drop parens
+  const m=[...base.matchAll(/[（(]([^）)]*)[）)]/g)].map(x=>x[1]); m.forEach(x=>{ if(x.length>=2) out.add(x); });
+  // 安積疏(疎)水 → 安積疏水 / 安積疎水
+  const mm=base.match(/^(.*?)(.)[（(](.)[）)](.*)$/); if(mm){ out.add(mm[1]+mm[2]+mm[4]); out.add(mm[1]+mm[3]+mm[4]); }
+  return [...out].map(norm).filter(x=>x.length>0);
+}
+function bigrams(s){ const r=new Set(); for(let i=0;i<s.length-1;i++) r.add(s.slice(i,i+2)); return r; }
+function dice(a,b){ if(a.length<2||b.length<2) return a===b?1:0; const A=bigrams(a),B=bigrams(b); let n=0; A.forEach(x=>{ if(B.has(x)) n++; }); return 2*n/(A.size+B.size); }
+const SUFFIX=/(市|町|村|県|府|都|道|駅|港|湾|川|山|湖|島|半島|平野|盆地|高原|海峡|条約|戦争|時代|法|制度|事件|の乱|の変)$/;
+function judgeText(heardList, it){
+  const alts=new Set(variants(it.a));
+  if(it.kana) alts.add(norm(it.kana));
+  (it.alt||[]).forEach(x=>variants(x).forEach(v=>alts.add(v)));
+  const altArr=[...alts];
+  for(const raw of heardList){
+    const h=norm(raw); if(!h) continue;
+    for(const a of altArr){
+      if(h===a) return {ok:true,how:'exact'};
+      if(a.length>=2 && h.includes(a)) return {ok:true,how:'contains'};
+      const stripped=a.replace(SUFFIX,''); if(stripped.length>=2 && stripped!==a && (h===stripped || h.includes(stripped))) return {ok:true,how:'suffix'};
+      if(a.length>=4 && dice(h,a)>=0.6) return {ok:true,how:'fuzzy'};
+      if(a.length===3 && dice(h,a)>=0.5 && Math.abs(h.length-a.length)<=1) return {ok:true,how:'fuzzy'};
+    }
+  }
+  return {ok:false};
+}
+// reading dictionary from all answers, applied to question text for TTS
+const DICT = RAW.filter(x=>x.kana && /[一-鿿]/.test(x.a) && x.a.length>=2).map(x=>[x.a.replace(/[（(].*$/,''), x.kana]).filter(x=>x[0].length>=2).sort((a,b)=>b[0].length-a[0].length);
+const EXTRA = [['県境','けんざかい'],['漢字','かんじ'],['何市','なにし'],['何県','なにけん'],['何川','なにがわ'],['旧国名','きゅうこくめい'],['世界遺産','せかいいさん'],['日本海側','にほんかいがわ'],['太平洋側','たいへいようがわ'],['大分','おおいた'],['字で','じで']];
+function readable(q){
+  let s=q;
+  // don't substitute the answer itself if it appears (it would reveal), but substitution is reading not showing. Apply dictionary.
+  for(const [k,v] of DICT){ if(k.length>=3 && s.includes(k)) s=s.split(k).join(v); }
+  for(const [k,v] of EXTRA){ s=s.split(k).join(v); }
+  s=s.replace(/(\d+)\s*字/g,'$1じ');
+  return s;
+}
+
+/* ---------- speech ---------- */
+const synth = window.speechSynthesis;
+let voices=[]; let jaVoices=[];
+function loadVoices(){ try{ voices=synth?synth.getVoices():[]; }catch(e){ voices=[]; } jaVoices=voices.filter(v=>/^ja/i.test(v.lang)); fillVoiceSelect(); }
+if(synth){ loadVoices(); synth.onvoiceschanged=loadVoices; }
+function pickVoice(){
+  if(!jaVoices.length) return null;
+  if(S.settings.voiceName){ const v=jaVoices.find(v=>v.name===S.settings.voiceName); if(v) return v; }
+  const pref=['O-Ren','Kyoko','Otoya','Hattori','Nanami','Keita','Google 日本語','Microsoft Nanami','Microsoft Ayumi','Microsoft Haruka'];
+  for(const p of pref){ const v=jaVoices.find(v=>v.name.includes(p)); if(v) return v; }
+  return jaVoices[0];
+}
+let speakSeq=0;
+function speak(text, opts={}){
+  return new Promise(res=>{
+    if(!synth||!text){ res(); return; }
+    const my=++speakSeq;
+    try{ synth.cancel(); }catch(e){}
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='ja-JP'; const v=pickVoice(); if(v) u.voice=v;
+    u.rate=(opts.rate||S.settings.rate||1); u.pitch=opts.pitch||1; u.volume=1;
+    let done=false, started=false; const fin=()=>{ if(!done){ done=true; res(); } };
+    u.onstart=()=>{ started=true; }; u.onend=fin; u.onerror=fin;
+    setTimeout(()=>{ if(!started) fin(); }, 2500);                      // no voice available: don't keep the child waiting
+    setTimeout(fin, Math.min(25000, 2000+text.length*300/(u.rate)));   // safety net if onend never fires
+    try{ synth.speak(u); }catch(e){ fin(); }
+    // iOS sometimes pauses the queue
+    setTimeout(()=>{ try{ if(synth.paused) synth.resume(); }catch(e){} },200);
+  });
+}
+function unlockAudio(){ try{ if(synth){ const u=new SpeechSynthesisUtterance(''); u.volume=0; synth.speak(u); } }catch(e){} try{ ensureAC(); }catch(e){} }
+
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recog=null; let listening=false; let voiceBlocked=false; let recogTimer=null;
+function voiceAvailable(){ return !!SR && !voiceBlocked && S.settings.voice; }
+function startListening(onResult, onFail){
+  if(!voiceAvailable()){ onFail('unavailable'); return; }
+  stopListening();
+  try{
+    recog=new SR(); recog.lang='ja-JP'; recog.interimResults=true; recog.maxAlternatives=5; recog.continuous=false;
+    let finals=[]; let gotAny=false;
+    recog.onresult=e=>{
+      let interim='';
+      for(let i=e.resultIndex;i<e.results.length;i++){
+        const r=e.results[i];
+        if(r.isFinal){ for(let j=0;j<r.length;j++) finals.push(r[j].transcript); }
+        else interim+=r[0].transcript;
+      }
+      gotAny=true;
+      if(interim) setHeard(interim);
+      if(finals.length){ setHeard(finals[0]); const f=finals.slice(); finals=[]; stopListening(); onResult(f); }
+    };
+    recog.onerror=e=>{ const code=e.error||'error'; listening=false; setMic(false); if(code==='not-allowed'||code==='service-not-allowed'){ voiceBlocked=true; } onFail(code); };
+    recog.onend=()=>{ const was=listening; listening=false; setMic(false); if(was && !gotAny){ onFail('no-speech'); } else if(was){ onFail('ended'); } };
+    recog.start(); listening=true; setMic(true);
+    clearTimeout(recogTimer); recogTimer=setTimeout(()=>{ if(listening){ try{ recog.stop(); }catch(e){} } }, 9000);
+  }catch(e){ listening=false; setMic(false); onFail('error'); }
+}
+function stopListening(){ clearTimeout(recogTimer); if(recog){ const r=recog; recog=null; try{ r.onresult=null; r.onend=null; r.onerror=null; r.abort(); }catch(e){} } listening=false; setMic(false); }
+
+/* ---------- sound ---------- */
+let AC=null; function ensureAC(){ if(!AC){ const C=window.AudioContext||window.webkitAudioContext; if(C) AC=new C(); } if(AC&&AC.state==='suspended') AC.resume(); return AC; }
+function tone(f,t0,dur,type='sine',vol=.18){ const ac=ensureAC(); if(!ac) return; const o=ac.createOscillator(), g=ac.createGain(); o.type=type; o.frequency.value=f; g.gain.setValueAtTime(0,ac.currentTime+t0); g.gain.linearRampToValueAtTime(vol,ac.currentTime+t0+.02); g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t0+dur); o.connect(g).connect(ac.destination); o.start(ac.currentTime+t0); o.stop(ac.currentTime+t0+dur+.05); }
+function sfx(kind){ if(!S.settings.sfx) return; try{ if(kind==='ok'){ tone(880,0,.15); tone(1320,.12,.25);} else if(kind==='ng'){ tone(220,0,.25,'triangle',.12); tone(180,.2,.3,'triangle',.12);} else if(kind==='fanfare'){ [523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.3)); tone(1319,.5,.6);} else if(kind==='pop'){ tone(660,0,.08,'square',.06);} }catch(e){} }
+
+/* ---------- character ---------- */
+const CHARA_SVG = `<svg class="chara normal" viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<ellipse cx="60" cy="124" rx="38" ry="5" fill="rgba(0,0,0,.08)"/>
+<path d="M30 118 Q60 100 90 118 L92 128 L28 128 Z" fill="#4e6fd8"/>
+<rect x="44" y="92" width="32" height="24" rx="8" fill="#ffffff"/>
+<path d="M52 92 L60 104 L68 92 Z" fill="#ff6f9c"/>
+<path d="M22 60 Q18 18 60 14 Q102 18 98 60 L96 80 Q90 92 82 86 L82 60 Q60 50 38 60 L38 86 Q30 92 24 80 Z" fill="#5a3a2e"/>
+<circle cx="60" cy="58" r="30" fill="#ffe3cf"/>
+<path d="M30 52 Q60 22 90 52 Q84 36 60 32 Q36 36 30 52 Z" fill="#5a3a2e"/>
+<path d="M26 56 Q22 38 36 30 L34 60 Z" fill="#5a3a2e"/>
+<path d="M94 56 Q98 38 84 30 L86 60 Z" fill="#5a3a2e"/>
+<circle cx="24" cy="40" r="6" fill="#ff6f9c"/><circle cx="96" cy="40" r="6" fill="#ff6f9c"/>
+<g class="blush"><ellipse cx="42" cy="68" rx="7" ry="4" fill="#ffb3c7" opacity=".8"/><ellipse cx="78" cy="68" rx="7" ry="4" fill="#ffb3c7" opacity=".8"/></g>
+<g class="eye-open"><ellipse cx="48" cy="60" rx="5.5" ry="7" fill="#2b2b3a"/><ellipse cx="72" cy="60" rx="5.5" ry="7" fill="#2b2b3a"/><circle cx="50" cy="57" r="2" fill="#fff"/><circle cx="74" cy="57" r="2" fill="#fff"/></g>
+<g class="eye-happy" fill="none" stroke="#2b2b3a" stroke-width="3" stroke-linecap="round"><path d="M42 61 Q48 54 54 61"/><path d="M66 61 Q72 54 78 61"/></g>
+<path class="mouth-smile" d="M53 73 Q60 80 67 73" fill="none" stroke="#d2566f" stroke-width="3" stroke-linecap="round"/>
+<ellipse class="mouth-o" cx="60" cy="75" rx="5" ry="6" fill="#d2566f"/>
+<path class="mouth-line" d="M54 75 Q60 77 66 75" fill="none" stroke="#d2566f" stroke-width="3" stroke-linecap="round"/>
+<g class="star" fill="#ffc83d"><path d="M14 20 l2.5 6 6.5 .5 -5 4 1.5 6.5 -5.5 -3.5 -5.5 3.5 1.5 -6.5 -5 -4 6.5 -.5z"/><path d="M106 24 l2 4.5 5 .4 -3.8 3 1.2 5 -4.4 -2.7 -4.4 2.7 1.2 -5 -3.8 -3 5 -.4z"/></g>
+</svg>`;
+['charaHome','charaQuiz','charaSum'].forEach(id=>{ $(id).innerHTML=CHARA_SVG; });
+function setChara(mood, bounce){ document.querySelectorAll('.chara').forEach(el=>{ el.classList.remove('normal','happy','cheer','gentle','bounce'); el.classList.add(mood); if(bounce){ void el.offsetWidth; el.classList.add('bounce'); } }); }
+const pick = arr=>arr[Math.floor(Math.random()*arr.length)];
+const NAME = ()=> (S.settings.name||'きみ') + ((S.settings.name||'').endsWith('くん')||(S.settings.name||'').endsWith('ちゃん') ? '' : 'くん');
+const LINES = {
+  greet:['こんにちは、{n}！きょうも いっしょに がんばろうね。','おかえり、{n}！ きょうは何問いけるかな？','まってたよ、{n}！ コツコツが いちばん強いんだよ。','{n}、きょうも ひとつずつ 覚えていこう！'],
+  start:['よーし、スタート！','いくよ、{n}！','よく聞いてね。はじめるよ！'],
+  ok:['せいかい！','やったね！','すごい！','さすが！','バッチリ！','いいね！','その調子！','かんぺき！'],
+  combo3:['3問れんぞく！のってきたね！','3れんぞく せいかい！いいぞ！'],
+  combo5:['5れんぞく！すごすぎる！','5問つづけて正解！天才かも！'],
+  combo10:['10れんぞく！！{n}、最強！','10問れんぞく！ もう先生みたい！'],
+  ng:['おしい！つぎは いけるよ。','だいじょうぶ。あとで もう一回 出すからね。','ここが おぼえどころ！','まちがえた問題こそ、点になるよ。','いまのうちに まちがえておいて よかったね！'],
+  fixed:['さっき まちがえたのに、できた！えらい！','おぼえたね！ 克服した！','やったー！ ちゃんと おぼえてる！'],
+  weakdone:['苦手を ひとつ 卒業！すごい！','この用語、もう だいじょうぶだね！'],
+  end_good:['おつかれさま、{n}！きょうも すごく がんばったね！','きょうの分、ばっちり！ 明日も まってるよ。'],
+  end_hard:['むずかしかったね。でも、やった分だけ 強くなってるよ！','まちがえた問題は、明日 また いっしょに やろうね。'],
+  goal:['きょうの目標 達成！！ {n}、えらい！','目標クリア！ ごほうびに ゆっくり休んでね！'],
+  milestone:['{k}個 おぼえた！ すごい！','{k}個 達成！ {n}、本当に すごいよ！'],
+  nudge:['{n}、きょうの練習、やってみる？','ちょっとだけでも やると、ぐんと ちがうよ！']
+};
+function line(key, extra={}){ let s=pick(LINES[key]); s=s.replace(/\{n\}/g, NAME()); Object.keys(extra).forEach(k=>{ s=s.replace(new RegExp('\\{'+k+'\\}','g'), extra[k]); }); return s; }
+function charaSay(elId, text, mood, speakIt){ $(elId).textContent=text; setChara(mood, true); if(speakIt && S.settings.charVoice) return speak(text,{pitch:1.35,rate:(S.settings.rate||1)*1.05}); return Promise.resolve(); }
+
+/* ---------- confetti ---------- */
+const cv=$('confetti'); const ctx=cv.getContext('2d'); let parts=[]; let confAnim=null;
+function confetti(n=120){ if(matchMedia('(prefers-reduced-motion: reduce)').matches) return; cv.width=innerWidth*devicePixelRatio; cv.height=innerHeight*devicePixelRatio; ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0); const cols=['#ff6f9c','#3568e5','#22a06b','#f5b400','#7fb0ff','#ff9f43']; for(let i=0;i<n;i++) parts.push({x:innerWidth/2+(Math.random()-.5)*200,y:innerHeight*0.35,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,g:.35,r:Math.random()*6+4,c:pick(cols),a:Math.random()*6,va:(Math.random()-.5)*.3,life:90+Math.random()*40}); if(!confAnim) confAnim=requestAnimationFrame(tick); }
+function tick(){ ctx.clearRect(0,0,innerWidth,innerHeight); parts=parts.filter(p=>p.life>0); for(const p of parts){ p.vy+=p.g; p.x+=p.vx; p.y+=p.vy; p.vx*=.98; p.a+=p.va; p.life--; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.a); ctx.fillStyle=p.c; ctx.globalAlpha=Math.min(1,p.life/30); ctx.fillRect(-p.r/2,-p.r/2,p.r,p.r*.6); ctx.restore(); } if(parts.length) confAnim=requestAnimationFrame(tick); else { confAnim=null; ctx.clearRect(0,0,innerWidth,innerHeight); } }
+
+/* ---------- badges ---------- */
+const BADGES=[
+  {id:'first',ic:'🌱',name:'はじめの一歩',test:()=>totalAnswered()>=1},
+  {id:'l50',ic:'⭐',name:'50個 おぼえた',test:()=>learnedCount()>=50},
+  {id:'l100',ic:'🌟',name:'100個 おぼえた',test:()=>learnedCount()>=100},
+  {id:'l200',ic:'🏅',name:'200個 おぼえた',test:()=>learnedCount()>=200},
+  {id:'l300',ic:'🥉',name:'300個 おぼえた',test:()=>learnedCount()>=300},
+  {id:'l500',ic:'🥈',name:'500個 おぼえた',test:()=>learnedCount()>=500},
+  {id:'l700',ic:'🥇',name:'700個 おぼえた',test:()=>learnedCount()>=700},
+  {id:'l1000',ic:'👑',name:'1000個 制覇！',test:()=>learnedCount()>=1000},
+  {id:'fix10',ic:'💪',name:'苦手を10個 克服',test:()=>RAW.filter(x=>isFixed(x.id)).length>=10},
+  {id:'fix50',ic:'🔥',name:'苦手を50個 克服',test:()=>RAW.filter(x=>isFixed(x.id)).length>=50},
+  {id:'d3',ic:'📅',name:'3日 つづけた',test:()=>dayStreak()>=3},
+  {id:'d7',ic:'🗓️',name:'7日 つづけた',test:()=>dayStreak()>=7},
+  {id:'d14',ic:'🎖️',name:'14日 つづけた',test:()=>dayStreak()>=14},
+  {id:'d30',ic:'🏆',name:'30日 つづけた',test:()=>dayStreak()>=30},
+  {id:'c10',ic:'⚡',name:'10れんぞく正解',test:()=>S.bestCombo>=10},
+  {id:'c20',ic:'🚀',name:'20れんぞく正解',test:()=>S.bestCombo>=20},
+  {id:'q100',ic:'📘',name:'100問 こたえた',test:()=>totalAnswered()>=100},
+  {id:'q500',ic:'📗',name:'500問 こたえた',test:()=>totalAnswered()>=500},
+  {id:'q1000',ic:'📕',name:'1000問 こたえた',test:()=>totalAnswered()>=1000},
+  {id:'q3000',ic:'📚',name:'3000問 こたえた',test:()=>totalAnswered()>=3000},
+];
+function totalAnswered(){ return Object.values(S.days).reduce((a,d)=>a+d.n,0); }
+function learnedCount(){ let n=0; for(const x of RAW) if(isLearned(x.id)) n++; return n; }
+function weakCount(){ let n=0; for(const x of RAW) if(isWeak(x.id)) n++; return n; }
+function dayStreak(){ let n=0; let d=todayStr(); if(!S.days[d]||S.days[d].n===0){ d=addDays(d,-1); } while(S.days[d]&&S.days[d].n>0){ n++; d=addDays(d,-1); } return n; }
+function checkBadges(){ const got=[]; for(const b of BADGES){ if(!S.badges.includes(b.id) && b.test()){ S.badges.push(b.id); got.push(b); } } if(got.length) save(); return got; }
+
+/* ---------- navigation ---------- */
+const screens=['scrHome','scrRange','scrQuiz','scrSummary','scrHistory','scrSettings'];
+function show(id){ screens.forEach(s=>{ $(s).hidden = s!==id; }); document.querySelector('.stage').scrollTop=0; if(id!=='scrQuiz'){ stopListening(); } }
+function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('show'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),2200); }
+
+/* ---------- home ---------- */
+function renderHome(){
+  const learned=learnedCount(), weak=weakCount(), d=dayRec();
+  $('stLearned').textContent=learned; $('stWeak').textContent=weak; $('stStreak').textContent=dayStreak(); $('stToday').textContent=d.ok;
+  $('barLearned').style.width=(learned/10)+'%';
+  $('goalText').textContent=d.n+' / '+S.settings.goal+'問';
+  $('barGoal').style.width=Math.min(100, d.n/S.settings.goal*100)+'%';
+  $('todayPill').textContent='きょう '+d.n+'問';
+  $('weakSub').textContent= weak? weak+'個の用語を もう一度' : 'いまは 苦手なし！';
+  $('modeWeak').disabled = weak===0;
+  $('rangeSub').textContent='いまの はんい: '+S.settings.rFrom+'〜'+S.settings.rTo+'（'+S.settings.cats.join('・')+'）';
+  $('rangeNote').textContent='つぎの新しい用語: No.'+nextNewId();
+  $('homeBubble').textContent = d.n>0 ? (d.n>=S.settings.goal ? line('goal') : line('nudge')) : line('greet');
+  setChara(d.n>=S.settings.goal?'cheer':'normal', false);
+  renderMap('mapHome');
+}
+function nextNewId(){ const ids=rangeIds(); for(const id of ids){ if(!hasRec(id)) return id; } return ids[0]||1; }
+function renderMap(elId){ const el=$(elId); const frag=document.createDocumentFragment(); for(const x of RAW){ const i=document.createElement('i'); const id=x.id; if(isFixed(id)) i.className='gold'; else if(isWeak(id)) i.className='weak'; else if(isLearned(id)) i.className='done'; else if(hasRec(id)) i.className='learn'; i.title='No.'+id+' '+eff(id).a; frag.appendChild(i);} el.innerHTML=''; el.appendChild(frag); }
+
+/* ---------- range ---------- */
+function rangeIds(){ const s=S.settings; return RAW.filter(x=>x.id>=s.rFrom && x.id<=s.rTo && s.cats.includes(x.cat)).map(x=>x.id); }
+function renderRange(){
+  const s=S.settings;
+  $('catRow').innerHTML=''; CATS.forEach(c=>{ const b=document.createElement('button'); b.className='btn'+(s.cats.includes(c)?' primary':''); b.textContent=c; b.onclick=()=>{ if(s.cats.includes(c)){ if(s.cats.length>1) s.cats=s.cats.filter(x=>x!==c); } else s.cats.push(c); save(); renderRange(); }; $('catRow').appendChild(b); });
+  const g=$('rangeGrid'); g.innerHTML='';
+  for(let i=0;i<10;i++){ const a=i*100+1,b=i*100+100; const btn=document.createElement('button'); btn.className='btn'+((s.rFrom===a&&s.rTo===b)?' sel':''); btn.innerHTML=a+'〜'+b; btn.onclick=()=>{ s.rFrom=a; s.rTo=b; save(); renderRange(); }; g.appendChild(btn); }
+  const all=document.createElement('button'); all.className='btn'+((s.rFrom===1&&s.rTo===1000)?' sel':''); all.textContent='全部'; all.onclick=()=>{ s.rFrom=1; s.rTo=1000; save(); renderRange(); }; g.appendChild(all);
+  $('rFrom').value=s.rFrom; $('rTo').value=s.rTo;
+  const ids=rangeIds(); const nw=ids.filter(id=>!hasRec(id)).length;
+  $('rangeCount').textContent=ids.length+'問（まだやってない '+nw+'問）';
+  ['seq','random','new'].forEach(o=>{ const el=$({seq:'ordSeq',random:'ordRnd',new:'ordNew'}[o]); el.className='btn'+(s.order===o?' primary':''); el.onclick=()=>{ s.order=o; save(); renderRange(); }; });
+}
+$('rFrom').onchange=()=>{ const v=Math.max(1,Math.min(1000,parseInt($('rFrom').value)||1)); S.settings.rFrom=v; if(S.settings.rTo<v) S.settings.rTo=v; save(); renderRange(); };
+$('rTo').onchange=()=>{ const v=Math.max(1,Math.min(1000,parseInt($('rTo').value)||1000)); S.settings.rTo=v; if(S.settings.rFrom>v) S.settings.rFrom=v; save(); renderRange(); };
+
+/* ---------- session ---------- */
+let Q=null; // {queue:[{id,retry}], idx, ok, ng, fixed, wrongIds:Set, firstWrong:Set, combo, mode, answered:boolean, current, heardList, judged}
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function buildToday(){
+  const per=S.settings.per, t=todayStr(); const ids=rangeIds();
+  const due=ids.filter(id=>isWeak(id) && (!S.items[id].due || S.items[id].due<=t)).sort((a,b)=>(S.items[a].due||'')<(S.items[b].due||'')?-1:1);
+  const nDue=Math.min(due.length, Math.ceil(per/2));
+  let list=due.slice(0,nDue);
+  const fresh=ids.filter(id=>!hasRec(id));
+  for(const id of fresh){ if(list.length>=per) break; list.push(id); }
+  if(list.length<per){ // more due weak
+    for(const id of due.slice(nDue)){ if(list.length>=per) break; list.push(id); }
+  }
+  if(list.length<per){ // low box items, oldest review first
+    const rest=ids.filter(id=>!list.includes(id)).sort((a,b)=>(rec(a).box-rec(b).box)||((S.items[a].lc||'')<(S.items[b].lc||'')?-1:1));
+    for(const id of rest){ if(list.length>=per) break; list.push(id); }
+  }
+  return list;
+}
+function buildWeak(){ const ids=rangeIds().filter(isWeak); const all=ids.length?ids:RAW.filter(x=>isWeak(x.id)).map(x=>x.id); return shuffle(all).slice(0,S.settings.per); }
+function buildRange(){ const s=S.settings; let ids=rangeIds(); if(s.order==='new') ids=ids.filter(id=>!hasRec(id)); if(s.order==='random') ids=shuffle(ids.slice()); else if(s.order==='seq'){ // start from first not-yet-answered, wrap around
+    const start=ids.findIndex(id=>!hasRec(id)); if(start>0) ids=ids.slice(start).concat(ids.slice(0,start)); }
+  return ids.slice(0,s.per); }
+function startSession(mode){
+  let list = mode==='today'?buildToday(): mode==='weak'?buildWeak(): buildRange();
+  if(!list.length){ toast('このはんいには 出す問題がありません'); return; }
+  Q={queue:list.map(id=>({id,retry:false})), idx:0, ok:0, ng:0, fixed:0, wrongIds:new Set(), sessionWrong:new Set(), combo:0, mode, current:null, judged:null, heardList:[], shown:false, total:list.length};
+  unlockAudio();
+  show('scrQuiz');
+  nextQuestion();
+}
+function nextQuestion(){
+  if(!Q) return;
+  if(Q.idx>=Q.queue.length){ endSession(); return; }
+  const cur=Q.queue[Q.idx]; Q.current=cur; Q.judged=null; Q.heardList=[]; Q.shown=false;
+  const it=eff(cur.id);
+  $('qProgress').textContent=(Q.idx+1)+' / '+Q.queue.length;
+  $('qBar').style.width=(Q.idx/Q.queue.length*100)+'%';
+  $('qId').textContent='No.'+it.id; $('qCat').textContent=it.cat; $('qRetry').hidden=!cur.retry;
+  $('qText').textContent=it.q;
+  $('answerBox').classList.remove('show'); $('ansText').textContent=''; $('ansKana').textContent='';
+  $('heard').textContent=''; $('listenState').textContent= voiceAvailable()? 'よんだあと、こたえてね' : 'こたえを言ってから「こたえを見る」';
+  $('ctlListen').hidden=false; $('ctlJudge').hidden=true; $('ctlNext').hidden=true;
+  $('btnMic').hidden=!voiceAvailable();
+  $('combo').textContent= Q.combo>=2 ? '🔥 '+Q.combo+'れんぞく' : '';
+  let p = Promise.resolve();
+  if(Q.idx===0 && !Q.introDone){ Q.introDone=true; p = charaSay('quizBubble', line('start'), 'cheer', true); }
+  if(S.settings.readQ) p = p.then(()=>{ if(Q && Q.current===cur && !Q.judged && !Q.shown) return speak(readable(it.q)); });
+  p.then(()=>{ if(Q && Q.current===cur && !Q.judged && !Q.shown && voiceAvailable() && S.settings.autoMic) beginListen(); });
+}
+function setMic(on){ $('micIcon').classList.toggle('on',on); if(on) $('listenState').textContent='きいてるよ… こたえを言ってね'; }
+function setHeard(t){ $('heard').textContent='「'+t+'」'; }
+function beginListen(){
+  if(!Q||Q.judged) return;
+  const cur=Q.current;
+  try{ synth && synth.cancel(); }catch(e){}
+  startListening(finals=>{ if(Q&&Q.current===cur&&!Q.judged){ Q.heardList=finals; const r=judgeText(finals, eff(cur.id)); judge(r.ok, 'voice'); } },
+    code=>{ if(!Q||Q.current!==cur||Q.judged) return;
+      if(code==='no-speech'||code==='ended'){ $('listenState').textContent='きこえなかったみたい。もう一回おしてね'; }
+      else if(code==='not-allowed'||code==='service-not-allowed'||code==='unavailable'){ $('listenState').textContent='この環境ではマイクが使えません。「こたえを見る」で進めてね'; $('btnMic').hidden=true; }
+      else if(code==='aborted'){ /* ignore */ }
+      else { $('listenState').textContent='マイクのエラー（'+code+'）。もう一回ためしてね'; }
+    });
+}
+function revealAnswer(){ const it=eff(Q.current.id); $('ansText').textContent=it.a; $('ansKana').textContent=(it.kana||'')+(it.note?'　'+it.note:''); $('answerBox').classList.add('show'); }
+function showForSelfJudge(){ if(!Q||Q.judged) return; Q.shown=true; stopListening(); revealAnswer(); $('ctlListen').hidden=true; $('ctlJudge').hidden=false; $('listenState').textContent='あってた？'; if(S.settings.readA) speak('こたえは、'+(eff(Q.current.id).kana||eff(Q.current.id).a)); }
+function flash(ok){ const f=$('flash'), m=$('flashMark'); m.textContent= ok?'⭕':'❌'; m.className='mark '+(ok?'ok':'ng'); f.classList.add('show'); setTimeout(()=>f.classList.remove('show'), ok?700:900); }
+function judge(ok, how){
+  if(!Q||Q.judged) return;
+  stopListening();
+  const cur=Q.current, id=cur.id, it=eff(id);
+  Q.judged={ok,how};
+  revealAnswer();
+  $('ctlListen').hidden=true; $('ctlJudge').hidden=true; $('ctlNext').hidden=false;
+  $('btnFlipOk').hidden=ok; $('btnFlipNg').hidden=!ok;
+  if(how==='voice') $('listenState').textContent= ok? 'きこえたよ！' : 'ちがうみたい…（あってたら「やっぱり⭕」）';
+  else $('listenState').textContent='';
+  applyResult(ok, cur);
+  flash(ok); sfx(ok?'ok':'ng');
+  let msg, mood;
+  if(ok){
+    Q.combo++; if(Q.combo>(S.bestCombo||0)){ S.bestCombo=Q.combo; }
+    if(cur.retry){ msg=line('fixed'); mood='cheer'; }
+    else if(Q.combo===10){ msg=line('combo10'); mood='cheer'; confetti(160); sfx('fanfare'); }
+    else if(Q.combo===5){ msg=line('combo5'); mood='cheer'; confetti(80); }
+    else if(Q.combo===3){ msg=line('combo3'); mood='cheer'; }
+    else if(Q.weakGraduated){ msg=line('weakdone'); mood='cheer'; Q.weakGraduated=false; }
+    else { msg=line('ok'); mood='happy'; }
+  } else { Q.combo=0; msg=line('ng'); mood='gentle'; }
+  $('combo').textContent= Q.combo>=2 ? '🔥 '+Q.combo+'れんぞく' : '';
+  const sayAns = (!ok && S.settings.readA) ? speak('こたえは、'+(it.kana||it.a)) : Promise.resolve();
+  sayAns.then(()=>charaSay('quizBubble', msg, mood, true)).then(()=>{ if(Q&&Q.current===cur&&Q.judged&&ok&&S.settings.autoMic){ setTimeout(()=>{ if(Q&&Q.current===cur&&Q.judged) advance(); }, 500); } });
+  const got=checkBadges(); if(got.length){ Q.newBadges=(Q.newBadges||[]).concat(got); confetti(120); sfx('fanfare'); toast('バッジ獲得: '+got.map(b=>b.name).join('、')); }
+  const learned=learnedCount(); if(ok && learned%100===0 && learned>0 && Q.lastMilestone!==learned){ Q.lastMilestone=learned; confetti(200); sfx('fanfare'); charaSay('quizBubble', line('milestone',{k:learned}), 'cheer', true); }
+  const d=dayRec(); $('todayPill').textContent='きょう '+d.n+'問'; if(d.n===S.settings.goal){ setTimeout(()=>{ if(Q){ confetti(150); sfx('fanfare'); charaSay('quizBubble', line('goal'), 'cheer', true); } }, 1200); }
+  save();
+}
+function applyResult(ok, cur){
+  const id=cur.id, r=rec(id), t=todayStr(), d=dayRec();
+  d.n++; if(ok) d.ok++; else d.ng++;
+  if(ok){
+    r.c++; r.lc=t; Q.ok++;
+    if(cur.retry){ Q.fixed++; r.s=0; r.box=0; r.due=addDays(t,1); }
+    else if(Q.sessionWrong.has(id)){ r.s=0; r.box=0; r.due=addDays(t,1); }
+    else { const wasWeak=isWeak(id); r.s++; r.box=Math.min(4,r.box+1); r.due=addDays(t,[1,2,4,7,14][r.box]); if(wasWeak && !isWeak(id)) Q.weakGraduated=true; }
+  } else {
+    r.w++; r.lw=t; r.s=0; r.box=0; r.due=addDays(t,1); Q.ng++; Q.wrongIds.add(id); Q.sessionWrong.add(id);
+    // re-insert a few questions later
+    const gap=S.settings.gap; const off=gap+Math.floor(Math.random()*(gap===2?2:(gap===3?3:4)));
+    const pos=Math.min(Q.queue.length, Q.idx+1+off);
+    Q.queue.splice(pos,0,{id,retry:true});
+  }
+}
+function flipJudgement(){
+  if(!Q||!Q.judged) return;
+  const cur=Q.current, id=cur.id, was=Q.judged.ok;
+  // undo
+  const r=rec(id), d=dayRec(); d.n--; if(was){ d.ok--; r.c--; Q.ok--; if(cur.retry) Q.fixed--; } else { d.ng--; r.w--; Q.ng--; Q.wrongIds.delete(id); Q.sessionWrong.delete(id); // remove the inserted retry
+    for(let i=Q.idx+1;i<Q.queue.length;i++){ if(Q.queue[i].id===id&&Q.queue[i].retry){ Q.queue.splice(i,1); break; } } if(Q.combo===0) Q.combo=Q.prevCombo||0; }
+  Object.assign(r, Q.prevRec);
+  Q.judged=null; $('heard').textContent='';
+  judge(!was,'flip');
+}
+function advance(){ if(!Q||!Q.judged) return; try{ synth&&synth.cancel(); }catch(e){} Q.idx++; nextQuestion(); }
+function endSession(){
+  stopListening(); try{ synth&&synth.cancel(); }catch(e){}
+  const d=dayRec();
+  $('sumOk').textContent=Q.ok; $('sumNg').textContent=Q.ng; $('sumFixed').textContent=Q.fixed; $('sumTotal').textContent=d.n;
+  const wl=$('sumWrongList'); wl.innerHTML=''; const ids=[...Q.wrongIds];
+  $('sumWrongCard').hidden= ids.length===0;
+  ids.forEach(id=>{ const it=eff(id); const el=document.createElement('div'); el.className='item'; el.innerHTML='<span class="id num">'+it.id+'</span><div><div class="a"></div><div class="q"></div></div><span class="meta"></span>'; el.querySelector('.a').textContent=it.a; el.querySelector('.q').textContent=it.q; el.querySelector('.meta').textContent= Q.sessionWrong.has(id)&&rec(id).lc===todayStr()&&Q.fixed>0 ? '' : ''; wl.appendChild(el); });
+  const nb=Q.newBadges||[]; $('sumBadgeCard').hidden=nb.length===0; $('sumBadges').innerHTML=''; nb.forEach(b=>{ const el=document.createElement('div'); el.className='badge got'; el.innerHTML='<span class="ic"></span><span></span>'; el.querySelector('.ic').textContent=b.ic; el.querySelector('span:last-child').textContent=b.name; $('sumBadges').appendChild(el); });
+  const rate = Q.ok+Q.ng ? Q.ok/(Q.ok+Q.ng) : 1;
+  show('scrSummary');
+  if(rate>=0.7) confetti(140);
+  charaSay('sumBubble', rate>=0.7? line('end_good'): line('end_hard'), rate>=0.7?'cheer':'happy', true);
+  $('btnAgain').textContent='もう'+S.settings.per+'問やる';
+  const mode=Q.mode; Q=null; save();
+  $('btnAgain').onclick=()=>startSession(mode);
+}
+
+/* ---------- history ---------- */
+function renderHistory(){
+  const bl=$('badgeList'); bl.innerHTML=''; BADGES.forEach(b=>{ const el=document.createElement('div'); el.className='badge'+(S.badges.includes(b.id)?' got':''); el.innerHTML='<span class="ic"></span><span></span>'; el.querySelector('.ic').textContent=b.ic; el.querySelector('span:last-child').textContent=b.name; bl.appendChild(el); });
+  const wl=$('weakList'); wl.innerHTML='';
+  const weak=RAW.filter(x=>isWeak(x.id)).sort((a,b)=>rec(b.id).w-rec(a.id).w);
+  if(!weak.length){ wl.innerHTML='<div class="note">いまは 苦手な用語は ありません！</div>'; }
+  weak.forEach(x=>{ const it=eff(x.id), r=rec(x.id); const el=document.createElement('div'); el.className='item'; el.innerHTML='<span class="id num">'+it.id+'</span><div><div class="a"></div><div class="q"></div></div><span class="meta num"></span>'; el.querySelector('.a').textContent=it.a; el.querySelector('.q').textContent=it.q; el.querySelector('.meta').textContent='×'+r.w+'回'+(r.s?'（○'+r.s+'）':''); wl.appendChild(el); });
+  const dl=$('dayList'); dl.innerHTML=''; const days=Object.keys(S.days).sort().reverse().slice(0,30);
+  if(!days.length) dl.innerHTML='<div class="note">まだ記録がありません</div>';
+  days.forEach(k=>{ const d=S.days[k]; const el=document.createElement('div'); el.className='day'; const pct=d.n?Math.round(d.ok/d.n*100):0; el.innerHTML='<span class="d num">'+k+'</span><div class="bar" style="height:10px"><i style="width:'+pct+'%"></i></div><span class="num">'+d.ok+'／'+d.n+'問</span>'; dl.appendChild(el); });
+  renderMap('mapHist');
+}
+
+/* ---------- settings ---------- */
+function fillVoiceSelect(){ const sel=$('setVoice'); if(!sel) return; const cur=S.settings.voiceName; sel.innerHTML='<option value="">自動</option>'; jaVoices.forEach(v=>{ const o=document.createElement('option'); o.value=v.name; o.textContent=v.name+(v.localService?'':'（オンライン）'); if(v.name===cur) o.selected=true; sel.appendChild(o); }); }
+function bindSwitch(id,key){ const el=$(id); const paint=()=>el.classList.toggle('on',!!S.settings[key]); el.setAttribute('aria-checked',String(!!S.settings[key])); paint(); el.onclick=()=>{ S.settings[key]=!S.settings[key]; el.setAttribute('aria-checked',String(!!S.settings[key])); paint(); save(); }; }
+function renderSettings(){
+  const s=S.settings;
+  $('setName').value=s.name; $('setPer').value=String(s.per); $('setGoal').value=s.goal; $('setGap').value=String(s.gap); $('setRate').value=String(s.rate);
+  bindSwitch('swReadQ','readQ'); bindSwitch('swReadA','readA'); bindSwitch('swVoice','voice'); bindSwitch('swAutoMic','autoMic'); bindSwitch('swChar','charVoice'); bindSwitch('swSfx','sfx');
+  $('voiceNote').textContent = SR ? (voiceBlocked? 'この環境ではマイクの使用が許可されていません' : 'マイクが使える環境でだけ動きます') : 'このブラウザは音声認識に対応していません';
+  fillVoiceSelect();
+}
+$('setName').onchange=()=>{ S.settings.name=$('setName').value.trim()||'こうせい'; save(); };
+$('setPer').onchange=()=>{ S.settings.per=parseInt($('setPer').value)||20; save(); };
+$('setGoal').onchange=()=>{ S.settings.goal=Math.max(5,parseInt($('setGoal').value)||20); save(); };
+$('setGap').onchange=()=>{ S.settings.gap=parseInt($('setGap').value)||3; save(); };
+$('setRate').onchange=()=>{ S.settings.rate=parseFloat($('setRate').value)||1; save(); };
+$('setVoice').onchange=()=>{ S.settings.voiceName=$('setVoice').value; save(); };
+$('btnTestVoice').onclick=()=>{ unlockAudio(); speak('こんにちは。青森、秋田の県境にある、世界自然遺産の山地の名前を漢字で答えなさい。').then(()=>speak('せいかい！すごいね！',{pitch:1.35})); };
+$('btnTestMic').onclick=()=>{ const out=$('micTestResult'); if(!SR){ out.textContent='このブラウザは音声認識に対応していません'; return; } out.textContent='きいています… 何か話してください'; startListening(f=>{ out.textContent='きこえました: 「'+f[0]+'」'; }, code=>{ out.textContent= code==='not-allowed'||code==='service-not-allowed' ? 'マイクの使用が許可されていません（この画面の置き場所では使えない場合があります）' : code==='no-speech'||code==='ended' ? 'きこえませんでした。もう一度ためしてください' : 'エラー: '+code; }); };
+let editTarget=null;
+$('btnEditLoad').onclick=()=>{ const id=parseInt($('editId').value); const it=BY_ID.get(id); if(!it){ toast('その番号はありません'); return; } editTarget=id; const e=eff(id); $('editQ').value=e.q; $('editA').value=e.a; $('editK').value=e.kana||''; $('editAlt').value=(e.alt||[]).join('、'); $('editBox').hidden=false; };
+$('btnEditSave').onclick=()=>{ if(!editTarget) return; S.overrides[editTarget]={q:$('editQ').value.trim(), a:$('editA').value.trim(), kana:$('editK').value.trim(), alt:$('editAlt').value.split(/[、,]/).map(x=>x.trim()).filter(Boolean)}; save(); toast('No.'+editTarget+' を保存しました'); };
+$('btnEditReset').onclick=()=>{ if(!editTarget) return; delete S.overrides[editTarget]; save(); $('btnEditLoad').click(); toast('元にもどしました'); };
+$('btnExport').onclick=()=>{ const j=JSON.stringify(S); $('ioBox').hidden=false; $('ioText').value=j; const done=()=>toast('コピーしました。移し先で貼りつけてください'); if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(j).then(done).catch(()=>{ $('ioText').select(); toast('文字を選んでコピーしてください'); }); } else { $('ioText').select(); toast('文字を選んでコピーしてください'); } };
+$('btnImport').onclick=()=>{ $('ioBox').hidden=false; $('ioText').value=''; $('ioText').focus(); };
+$('btnImportGo').onclick=()=>{ try{ const o=JSON.parse($('ioText').value); if(!o||!o.items) throw 0; S=Object.assign(defaults(),o); S.settings=Object.assign(defaults().settings,o.settings||{}); save(); toast('読みこみました'); renderSettings(); }catch(e){ toast('読みこめませんでした。コピーした文字を そのまま 貼りつけてください'); } };
+$('btnResetAll').onclick=()=>{ $('resetBox').hidden=false; };
+$('btnResetNo').onclick=()=>{ $('resetBox').hidden=true; };
+$('btnResetGo').onclick=()=>{ const name=S.settings.name; S=defaults(); S.settings.name=name; save(); $('resetBox').hidden=true; toast('記録をけしました'); renderSettings(); };
+
+/* ---------- wiring ---------- */
+$('btnHome').onclick=()=>{ if(Q){ endSession(); } renderHome(); show('scrHome'); };
+$('btnHistory').onclick=()=>{ if(Q) return toast('練習中です。「きょうはここまで」で終われます'); renderHistory(); show('scrHistory'); };
+$('btnSettings').onclick=()=>{ if(Q) return toast('練習中です。「きょうはここまで」で終われます'); renderSettings(); show('scrSettings'); };
+$('modeToday').onclick=()=>startSession('today');
+$('modeWeak').onclick=()=>startSession('weak');
+$('modeRange').onclick=()=>{ renderRange(); show('scrRange'); };
+$('startRange').onclick=()=>startSession('range');
+$('btnSpeak').onclick=()=>{ if(!Q) return; stopListening(); speak(readable(eff(Q.current.id).q)); };
+$('btnMic').onclick=()=>{ unlockAudio(); beginListen(); };
+$('btnShow').onclick=showForSelfJudge;
+$('btnOk').onclick=()=>{ snapshotRec(); judge(true,'tap'); };
+$('btnNg').onclick=()=>{ snapshotRec(); judge(false,'tap'); };
+$('btnFlipOk').onclick=flipJudgement; $('btnFlipNg').onclick=flipJudgement;
+$('btnNext').onclick=advance;
+$('btnQuit').onclick=()=>{ if(Q) endSession(); };
+$('btnSumHome').onclick=()=>{ renderHome(); show('scrHome'); };
+function snapshotRec(){ if(Q&&Q.current){ Q.prevRec=Object.assign({},rec(Q.current.id)); Q.prevCombo=Q.combo; } }
+// snapshot before voice judge too
+const _judge=judge; judge=function(ok,how){ if(how!=='flip') snapshotRec(); _judge(ok,how); };
+document.addEventListener('visibilitychange',()=>{ if(document.hidden){ stopListening(); try{ synth&&synth.cancel(); }catch(e){} } });
+addEventListener('resize',()=>{ if(parts.length){ cv.width=innerWidth*devicePixelRatio; cv.height=innerHeight*devicePixelRatio; ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);} });
+S.bestCombo=S.bestCombo||0;
+renderHome(); show('scrHome');
+})();
+</script>
+</body></html>
