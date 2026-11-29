@@ -139,6 +139,9 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:40;width:100%
 .item .id{font-weight:800;color:var(--muted)}
 .item .meta{font-size:13px;font-weight:700;color:var(--ng);white-space:nowrap}
 .item.tappable{cursor:pointer}
+.item.hist{grid-template-columns:62px 1fr auto;align-items:start}
+.item .heard{font-size:14px;font-weight:700;color:var(--accent);margin-top:2px}
+.hact{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .days{display:flex;flex-direction:column;gap:6px}
 .day{display:grid;grid-template-columns:110px 1fr auto;gap:10px;align-items:center;font-weight:700}
 .day .d{color:var(--muted);font-size:14px}
@@ -173,7 +176,7 @@ textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;color:
 <div id="app">
   <div class="topbar">
     <button class="iconbtn" id="btnHome" aria-label="ホームへ">🏠</button>
-    <h1 id="title">学院1000 社会マスター <span class="note" style="font-size:12px;font-weight:700">v1.4</span></h1>
+    <h1 id="title">学院1000 社会マスター <span class="note" style="font-size:12px;font-weight:700">v1.5</span></h1>
     <div class="spacer"></div>
     <span class="pill num" id="todayPill">きょう 0問</span>
     <button class="iconbtn" id="btnHistory" aria-label="記録">📒</button>
@@ -308,6 +311,7 @@ textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;color:
         </div>
         <div class="row">
           <button class="btn primary big" id="btnAgain">もう20問やる</button>
+          <button class="btn big" id="btnSumHist">きょうの履歴</button>
           <button class="btn big" id="btnSumHome">ホームへ</button>
         </div>
       </div>
@@ -316,6 +320,12 @@ textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;color:
     <!-- HISTORY -->
     <section class="screen" id="scrHistory" hidden>
       <div class="wrap">
+        <div class="card">
+          <h2>こたえた履歴（問題・こたえ・言ったこと）</h2>
+          <div class="row" id="histDays" style="margin-bottom:8px"></div>
+          <div class="note" style="margin-bottom:8px">まちがって ⭕ になっていたら「❌に直す」を押すと、苦手リストに入ります。</div>
+          <div class="list" id="histList"></div>
+        </div>
         <div class="card">
           <h2>バッジ</h2>
           <div class="badges" id="badgeList"></div>
@@ -384,7 +394,7 @@ textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;color:
           <div class="row"><button class="btn" id="btnLogShow">ログを表示</button><button class="btn" id="btnLogCopy">コピー</button></div>
           <textarea id="logBox" hidden style="margin-top:10px;min-height:220px" readonly></textarea>
         </div>
-        <div class="note" id="verNote">バージョン 1.4（2026-11-29）／ 用語データ: 学院1000（社会）／ 声: Nanami（録音）</div>
+        <div class="note" id="verNote">バージョン 1.5（2026-11-29）／ 用語データ: 学院1000（社会）／ 声: Nanami（録音）</div>
       </div>
     </section>
   </div>
@@ -426,6 +436,9 @@ function isWeak(id){ const r=S.items[id]; return !!r && r.w>0 && r.s<2; }
 function isLearned(id){ const r=S.items[id]; return !!r && r.c>0 && (r.w===0 ? r.c>=1 : r.s>=2); }
 function isFixed(id){ const r=S.items[id]; return !!r && r.w>0 && r.s>=2; }
 function dayRec(){ const t=todayStr(); return S.days[t] || (S.days[t]={n:0,ok:0,ng:0}); }
+// answer log: one row per judged answer (what was heard, ○/×), kept for the 履歴 screen
+function histAdd(o){ if(!S.hist) S.hist=[]; const h=Object.assign({t:Date.now(), d:todayStr()}, o); S.hist.push(h); if(S.hist.length>6000) S.hist.splice(0, S.hist.length-6000); return h; }
+function correctToWrong(h){ if(!h.ok||h.fixed) return; h.ok=false; h.fixed=true; const r=rec(h.id); r.c=Math.max(0,r.c-1); r.w++; r.s=0; r.box=0; r.lw=h.d; r.due=addDays(todayStr(),1); const d=S.days[h.d]; if(d){ d.ok=Math.max(0,d.ok-1); d.ng++; } save(); toast('No.'+h.id+' を ❌ にしました（苦手リストに入ります）'); }
 
 /* ---------- text helpers ---------- */
 const kataToHira = s=>s.replace(/[ァ-ヶ]/g, ch=>String.fromCharCode(ch.charCodeAt(0)-0x60));
@@ -456,8 +469,10 @@ function judgeText(heardList, it){
       if(h===a) return {ok:true,how:'exact'};
       if(a.length>=2 && h.includes(a)) return {ok:true,how:'contains'};
       const stripped=a.replace(SUFFIX,''); if(stripped.length>=2 && stripped!==a && (h===stripped || h.includes(stripped))) return {ok:true,how:'suffix'};
-      if(a.length>=4 && dice(h,a)>=0.6) return {ok:true,how:'fuzzy'};
-      if(a.length===3 && dice(h,a)>=0.5 && Math.abs(h.length-a.length)<=1) return {ok:true,how:'fuzzy'};
+      // fuzzy match only for near-identical strings: 鎌倉幕府 vs 室町幕府 must NOT pass
+      const dc=dice(h,a);
+      if(a.length>=4 && (dc>=0.85 || (dc>=0.7 && h[0]===a[0]))) return {ok:true,how:'fuzzy'};
+      if(a.length===3 && dc>=0.5 && h[0]===a[0] && Math.abs(h.length-a.length)<=1) return {ok:true,how:'fuzzy'};
     }
   }
   return {ok:false};
@@ -839,6 +854,9 @@ function judge(ok, how){
   if(how==='voice') $('listenState').textContent= ok? 'きこえたよ！' : 'ちがうみたい…（あってたら「やっぱり⭕」）';
   else $('listenState').textContent='';
   applyResult(ok, cur);
+  { const heard = how==='voice' ? ((Q.heardList&&Q.heardList[0])||'') : (how==='flip' && Q.lastHist ? Q.lastHist.heard : '');
+    if(how==='flip' && Q.lastHist) Q.lastHist.undone=true;
+    Q.lastHist = histAdd({id, ok, heard, how, retry:!!cur.retry}); }
   flash(ok); sfx(ok?'ok':'ng');
   let msg, mood;
   if(ok){
@@ -903,7 +921,32 @@ function endSession(){
 }
 
 /* ---------- history ---------- */
+let histDay=null;
+function renderHist(){
+  const all=S.hist||[];
+  const days=[...new Set(all.map(h=>h.d))].sort().reverse().slice(0,14);
+  if(!histDay || !days.includes(histDay)) histDay = days[0]||todayStr();
+  const tabs=$('histDays'); tabs.innerHTML='';
+  days.forEach(d=>{ const b=document.createElement('button'); b.className='btn'+(d===histDay?' primary':''); b.style.cssText='min-height:40px;font-size:14px;padding:6px 12px'; b.textContent= d===todayStr()?'きょう':d.slice(5).replace('-','/'); b.onclick=()=>{ histDay=d; renderHist(); }; tabs.appendChild(b); });
+  const list=$('histList'); list.innerHTML='';
+  const rows=all.filter(h=>h.d===histDay && !h.undone).reverse();
+  if(!rows.length){ list.innerHTML='<div class="note">この日の記録はありません</div>'; return; }
+  const frag=document.createDocumentFragment();
+  rows.forEach(h=>{
+    const it=eff(h.id); const el=document.createElement('div'); el.className='item hist';
+    el.innerHTML='<span class="id num"></span><div style="min-width:0"><div class="a"></div><div class="q"></div><div class="heard"></div></div><div class="hact"></div>';
+    el.querySelector('.id').textContent='No.'+h.id; el.querySelector('.a').textContent=it.a; el.querySelector('.q').textContent=it.q;
+    el.querySelector('.heard').textContent = h.heard ? 'こたえた: 「'+h.heard+'」' : (h.how==='tap' ? '（タップで判定）' : h.how==='flip' ? '（「やっぱり」で変更）' : '');
+    const act=el.querySelector('.hact'); const tm=new Date(h.t);
+    const pill=document.createElement('span'); pill.className='pill num '+(h.ok?'ok':'ng'); pill.textContent=(h.ok?'⭕':'❌')+' '+String(tm.getHours()).padStart(2,'0')+':'+String(tm.getMinutes()).padStart(2,'0')+(h.retry?' 再':''); act.appendChild(pill);
+    if(h.ok && !h.fixed){ const b=document.createElement('button'); b.className='btn ghost'; b.style.cssText='min-height:36px;font-size:13px;padding:4px 10px'; b.textContent='❌に直す'; b.onclick=()=>{ correctToWrong(h); renderHistory(); }; act.appendChild(b); }
+    else if(h.fixed){ const n=document.createElement('span'); n.className='note'; n.textContent='❌に直した'; act.appendChild(n); }
+    frag.appendChild(el);
+  });
+  list.appendChild(frag);
+}
 function renderHistory(){
+  renderHist();
   const bl=$('badgeList'); bl.innerHTML=''; BADGES.forEach(b=>{ const el=document.createElement('div'); el.className='badge'+(S.badges.includes(b.id)?' got':''); el.innerHTML='<span class="ic"></span><span></span>'; el.querySelector('.ic').textContent=b.ic; el.querySelector('span:last-child').textContent=b.name; bl.appendChild(el); });
   const wl=$('weakList'); wl.innerHTML='';
   const weak=RAW.filter(x=>isWeak(x.id)).sort((a,b)=>rec(b.id).w-rec(a.id).w);
@@ -971,6 +1014,7 @@ $('btnFlipOk').onclick=flipJudgement; $('btnFlipNg').onclick=flipJudgement;
 $('btnNext').onclick=advance;
 $('btnQuit').onclick=()=>{ if(Q) endSession(); };
 $('btnSumHome').onclick=()=>{ renderHome(); show('scrHome'); };
+$('btnSumHist').onclick=()=>{ histDay=todayStr(); renderHistory(); show('scrHistory'); };
 function snapshotRec(){ if(Q&&Q.current){ Q.prevRec=Object.assign({},rec(Q.current.id)); Q.prevCombo=Q.combo; } }
 // snapshot before voice judge too
 const _judge=judge; judge=function(ok,how){ if(how!=='flip') snapshotRec(); _judge(ok,how); };
