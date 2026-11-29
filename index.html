@@ -351,11 +351,13 @@ textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;color:
           <label class="set"><span>問題を読み上げる</span><button class="switch" id="swReadQ" role="switch"></button></label>
           <label class="set"><span>こたえを読み上げる</span><button class="switch" id="swReadA" role="switch"></button></label>
           <label class="set"><span>音声認識で自動判定<span class="d" id="voiceNote">マイクが使える環境でだけ動きます</span></span><button class="switch" id="swVoice" role="switch"></button></label>
-          <label class="set"><span>こたえたら自動でマイクをスタート</span><button class="switch" id="swAutoMic" role="switch"></button></label>
+          <label class="set"><span>問題を読んだら自動でマイクをスタート</span><button class="switch" id="swAutoMic" role="switch"></button></label>
+          <label class="set"><span>判定のあと自動で次の問題へ<span class="d">オフにすると「つぎへ」を押すまで待ちます</span></span><button class="switch" id="swAutoNext" role="switch"></button></label>
           <label class="set"><span>キャラクターがしゃべる</span><button class="switch" id="swChar" role="switch"></button></label>
           <label class="set"><span>効果音</span><button class="switch" id="swSfx" role="switch"></button></label>
-          <label class="set"><span>読み上げの速さ</span><select id="setRate"><option value="0.85">ゆっくり</option><option value="1" selected>ふつう</option><option value="1.15">はやめ</option><option value="1.3">はやい</option></select></label>
-          <label class="set"><span>声</span><select id="setVoice"><option value="">自動</option></select></label>
+          <label class="set"><span>読み上げの速さ</span><select id="setRate"><option value="1">1.0倍</option><option value="1.2">1.2倍</option><option value="1.35">1.35倍</option><option value="1.5" selected>1.5倍</option><option value="1.7">1.7倍</option><option value="2">2.0倍</option></select></label>
+          <label class="set"><span>問題を読む声</span><select id="setVoice"><option value="">自動</option></select></label>
+          <label class="set"><span>キャラクターの声<span class="d" id="voiceHint"></span></span><select id="setCharVoice"><option value="">自動</option></select></label>
           <div class="row" style="margin-top:10px"><button class="btn" id="btnTestVoice">🔊 声をためす</button><button class="btn" id="btnTestMic">🎤 マイクをためす</button><span class="note" id="micTestResult"></span></div>
         </div>
         <div class="card">
@@ -400,10 +402,10 @@ const $ = id=>document.getElementById(id);
 /* ---------- state ---------- */
 const defaults = ()=>({
   ver:1, items:{}, days:{}, overrides:{}, badges:[], cursor:1,
-  settings:{name:'こうせい', per:20, goal:20, gap:3, readQ:true, readA:true, voice:true, autoMic:true, charVoice:true, sfx:true, rate:1, voiceName:'', rFrom:1, rTo:1000, cats:['地理','歴史','公民'], order:'seq'}
+  settings:{name:'こうせい', per:20, goal:20, gap:3, readQ:true, readA:true, voice:true, autoMic:true, autoNext:true, charVoice:true, sfx:true, rate:1.5, rateV2:true, voiceName:'', charVoiceName:'', rFrom:1, rTo:1000, cats:['地理','歴史','公民'], order:'seq'}
 });
 let S = defaults();
-function load(){ try{ const j = localStorage.getItem(KEY); if(j){ const o = JSON.parse(j); S = Object.assign(defaults(), o); S.settings = Object.assign(defaults().settings, o.settings||{}); } }catch(e){} }
+function load(){ try{ const j = localStorage.getItem(KEY); if(j){ const o = JSON.parse(j); S = Object.assign(defaults(), o); S.settings = Object.assign(defaults().settings, o.settings||{}); if(!S.settings.rateV2){ S.settings.rate=1.5; S.settings.rateV2=true; } } }catch(e){} }
 let saveTimer=null;
 function save(){ clearTimeout(saveTimer); saveTimer=setTimeout(()=>{ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }, 150); }
 load();
@@ -471,29 +473,39 @@ const synth = window.speechSynthesis;
 let voices=[]; let jaVoices=[];
 function loadVoices(){ try{ voices=synth?synth.getVoices():[]; }catch(e){ voices=[]; } jaVoices=voices.filter(v=>/^ja/i.test(v.lang)); fillVoiceSelect(); }
 if(synth){ loadVoices(); synth.onvoiceschanged=loadVoices; }
-function pickVoice(){
+// Voice quality ranking: iOS "enhanced/premium" voices first (they appear with the same name, so prefer non-default duplicates), then by known names.
+const Q_PREF=['O-Ren','Kyoko','Otoya','Hattori','Nanami','Keita','Google 日本語','Microsoft Nanami','Microsoft Ayumi','Microsoft Haruka'];
+const C_PREF=['O-Ren','Kyoko','Nanami','Google 日本語','Microsoft Nanami','Microsoft Ayumi','Microsoft Haruka'];
+function byName(name){ const list=jaVoices.filter(v=>v.name.includes(name)); if(!list.length) return null; return list.find(v=>/enhanced|premium|拡張|プレミアム/i.test(v.name+' '+v.voiceURI)) || list.find(v=>!v.default) || list[0]; }
+function pickVoice(kind){
   if(!jaVoices.length) return null;
-  if(S.settings.voiceName){ const v=jaVoices.find(v=>v.name===S.settings.voiceName); if(v) return v; }
-  const pref=['O-Ren','Kyoko','Otoya','Hattori','Nanami','Keita','Google 日本語','Microsoft Nanami','Microsoft Ayumi','Microsoft Haruka'];
-  for(const p of pref){ const v=jaVoices.find(v=>v.name.includes(p)); if(v) return v; }
+  const want = kind==='char' ? S.settings.charVoiceName : S.settings.voiceName;
+  if(want){ const v=jaVoices.find(v=>v.name===want || v.voiceURI===want); if(v) return v; }
+  for(const p of (kind==='char'?C_PREF:Q_PREF)){ const v=byName(p); if(v) return v; }
   return jaVoices[0];
 }
-let speakSeq=0;
+let speakSeq=0; let lastListenStop=0;
 function speak(text, opts={}){
   return new Promise(res=>{
     if(!synth||!text){ res(); return; }
     const my=++speakSeq;
+    const wasBusy = !!(synth.speaking || synth.pending);
     try{ synth.cancel(); }catch(e){}
-    const u=new SpeechSynthesisUtterance(text);
-    u.lang='ja-JP'; const v=pickVoice(); if(v) u.voice=v;
-    u.rate=(opts.rate||S.settings.rate||1); u.pitch=opts.pitch||1; u.volume=1;
+    // iOS clips the first syllable when an utterance starts right after cancel() or right after the microphone closes: give the audio session a moment.
+    const sinceMic = Date.now()-lastListenStop;
+    const delay = Math.max(wasBusy?180:60, sinceMic<400 ? 400-sinceMic : 0);
     let done=false, started=false; const fin=()=>{ if(!done){ done=true; res(); } };
-    u.onstart=()=>{ started=true; }; u.onend=fin; u.onerror=fin;
-    setTimeout(()=>{ if(!started) fin(); }, 2500);                      // no voice available: don't keep the child waiting
-    setTimeout(fin, Math.min(25000, 2000+text.length*300/(u.rate)));   // safety net if onend never fires
-    try{ synth.speak(u); }catch(e){ fin(); }
-    // iOS sometimes pauses the queue
-    setTimeout(()=>{ try{ if(synth.paused) synth.resume(); }catch(e){} },200);
+    setTimeout(()=>{
+      if(my!==speakSeq){ fin(); return; }
+      const u=new SpeechSynthesisUtterance(text);
+      u.lang='ja-JP'; const v=pickVoice(opts.kind||'q'); if(v) u.voice=v;
+      u.rate=(opts.rate||S.settings.rate||1); u.pitch=opts.pitch||1; u.volume=1;
+      u.onstart=()=>{ started=true; }; u.onend=fin; u.onerror=fin;
+      setTimeout(()=>{ if(!started) fin(); }, 2500);                      // no voice available: don't keep the child waiting
+      setTimeout(fin, Math.min(25000, 2000+text.length*300/(u.rate)));   // safety net if onend never fires
+      try{ synth.speak(u); }catch(e){ fin(); }
+      setTimeout(()=>{ try{ if(synth.paused) synth.resume(); }catch(e){} },200); // iOS sometimes pauses the queue
+    }, delay);
   });
 }
 function unlockAudio(){ try{ if(synth){ const u=new SpeechSynthesisUtterance(''); u.volume=0; synth.speak(u); } }catch(e){} try{ ensureAC(); }catch(e){} }
@@ -524,7 +536,7 @@ function startListening(onResult, onFail){
     clearTimeout(recogTimer); recogTimer=setTimeout(()=>{ if(listening){ try{ recog.stop(); }catch(e){} } }, 9000);
   }catch(e){ listening=false; setMic(false); onFail('error'); }
 }
-function stopListening(){ clearTimeout(recogTimer); if(recog){ const r=recog; recog=null; try{ r.onresult=null; r.onend=null; r.onerror=null; r.abort(); }catch(e){} } listening=false; setMic(false); }
+function stopListening(){ clearTimeout(recogTimer); if(recog){ const r=recog; recog=null; lastListenStop=Date.now(); try{ r.onresult=null; r.onend=null; r.onerror=null; r.abort(); }catch(e){} } listening=false; setMic(false); }
 
 /* ---------- sound ---------- */
 let AC=null; function ensureAC(){ if(!AC){ const C=window.AudioContext||window.webkitAudioContext; if(C) AC=new C(); } if(AC&&AC.state==='suspended') AC.resume(); return AC; }
@@ -572,7 +584,7 @@ const LINES = {
   nudge:['{n}、きょうの練習、やってみる？','ちょっとだけでも やると、ぐんと ちがうよ！']
 };
 function line(key, extra={}){ let s=pick(LINES[key]); s=s.replace(/\{n\}/g, NAME()); Object.keys(extra).forEach(k=>{ s=s.replace(new RegExp('\\{'+k+'\\}','g'), extra[k]); }); return s; }
-function charaSay(elId, text, mood, speakIt){ $(elId).textContent=text; setChara(mood, true); if(speakIt && S.settings.charVoice) return speak(text,{pitch:1.35,rate:(S.settings.rate||1)*1.05}); return Promise.resolve(); }
+function charaSay(elId, text, mood, speakIt){ $(elId).textContent=text; setChara(mood, true); if(speakIt && S.settings.charVoice) return speak(text,{kind:'char',pitch:1.08,rate:Math.min(1.6,(S.settings.rate||1)*0.95)}); return Promise.resolve(); }
 
 /* ---------- confetti ---------- */
 const cv=$('confetti'); const ctx=cv.getContext('2d'); let parts=[]; let confAnim=null;
@@ -706,7 +718,10 @@ function beginListen(){
   try{ synth && synth.cancel(); }catch(e){}
   startListening(finals=>{ if(Q&&Q.current===cur&&!Q.judged){ Q.heardList=finals; const r=judgeText(finals, eff(cur.id)); judge(r.ok, 'voice'); } },
     code=>{ if(!Q||Q.current!==cur||Q.judged) return;
-      if(code==='no-speech'||code==='ended'){ $('listenState').textContent='きこえなかったみたい。もう一回おしてね'; }
+      if(code==='no-speech'||code==='ended'){
+        if(!cur.relisten){ cur.relisten=true; $('listenState').textContent='もう一回きくね…'; setTimeout(()=>{ if(Q&&Q.current===cur&&!Q.judged&&!Q.shown) beginListen(); }, 300); }
+        else $('listenState').textContent='きこえなかったみたい。🎤を押すか「こたえを見る」で進めてね';
+      }
       else if(code==='not-allowed'||code==='service-not-allowed'||code==='unavailable'){ $('listenState').textContent='この環境ではマイクが使えません。「こたえを見る」で進めてね'; $('btnMic').hidden=true; }
       else if(code==='aborted'){ /* ignore */ }
       else { $('listenState').textContent='マイクのエラー（'+code+'）。もう一回ためしてね'; }
@@ -739,7 +754,7 @@ function judge(ok, how){
   } else { Q.combo=0; msg=line('ng'); mood='gentle'; }
   $('combo').textContent= Q.combo>=2 ? '🔥 '+Q.combo+'れんぞく' : '';
   const sayAns = (!ok && S.settings.readA) ? speak('こたえは、'+(it.kana||it.a)) : Promise.resolve();
-  sayAns.then(()=>charaSay('quizBubble', msg, mood, true)).then(()=>{ if(Q&&Q.current===cur&&Q.judged&&ok&&S.settings.autoMic){ setTimeout(()=>{ if(Q&&Q.current===cur&&Q.judged) advance(); }, 500); } });
+  sayAns.then(()=>charaSay('quizBubble', msg, mood, true)).then(()=>{ if(Q&&Q.current===cur&&Q.judged&&S.settings.autoNext!==false){ const wait = ok ? 400 : 1500; setTimeout(()=>{ if(Q&&Q.current===cur&&Q.judged) advance(); }, wait); } });
   const got=checkBadges(); if(got.length){ Q.newBadges=(Q.newBadges||[]).concat(got); confetti(120); sfx('fanfare'); toast('バッジ獲得: '+got.map(b=>b.name).join('、')); }
   const learned=learnedCount(); if(ok && learned%100===0 && learned>0 && Q.lastMilestone!==learned){ Q.lastMilestone=learned; confetti(200); sfx('fanfare'); charaSay('quizBubble', line('milestone',{k:learned}), 'cheer', true); }
   const d=dayRec(); $('todayPill').textContent='きょう '+d.n+'問'; if(d.n===S.settings.goal){ setTimeout(()=>{ if(Q){ confetti(150); sfx('fanfare'); charaSay('quizBubble', line('goal'), 'cheer', true); } }, 1200); }
@@ -803,12 +818,18 @@ function renderHistory(){
 }
 
 /* ---------- settings ---------- */
-function fillVoiceSelect(){ const sel=$('setVoice'); if(!sel) return; const cur=S.settings.voiceName; sel.innerHTML='<option value="">自動</option>'; jaVoices.forEach(v=>{ const o=document.createElement('option'); o.value=v.name; o.textContent=v.name+(v.localService?'':'（オンライン）'); if(v.name===cur) o.selected=true; sel.appendChild(o); }); }
+function fillVoiceSelect(){
+  [['setVoice','voiceName'],['setCharVoice','charVoiceName']].forEach(([id,key])=>{
+    const sel=$(id); if(!sel) return; const cur=S.settings[key]; sel.innerHTML='<option value="">自動</option>';
+    jaVoices.forEach(v=>{ const o=document.createElement('option'); o.value=v.voiceURI||v.name; o.textContent=v.name+(/enhanced|premium|拡張|プレミアム/i.test(v.name+' '+v.voiceURI)?'（高音質）':'')+(v.localService?'':'（オンライン）'); if(cur && (v.voiceURI===cur||v.name===cur)) o.selected=true; sel.appendChild(o); });
+  });
+  const hint=$('voiceHint'); if(hint){ const n=jaVoices.length; hint.textContent = n ? '使える日本語の声: '+n+'種類。iPadは「設定›アクセシビリティ›読み上げコンテンツ›声›日本語」で高音質の声を追加できます' : '日本語の声が見つかりません'; }
+}
 function bindSwitch(id,key){ const el=$(id); const paint=()=>el.classList.toggle('on',!!S.settings[key]); el.setAttribute('aria-checked',String(!!S.settings[key])); paint(); el.onclick=()=>{ S.settings[key]=!S.settings[key]; el.setAttribute('aria-checked',String(!!S.settings[key])); paint(); save(); }; }
 function renderSettings(){
   const s=S.settings;
   $('setName').value=s.name; $('setPer').value=String(s.per); $('setGoal').value=s.goal; $('setGap').value=String(s.gap); $('setRate').value=String(s.rate);
-  bindSwitch('swReadQ','readQ'); bindSwitch('swReadA','readA'); bindSwitch('swVoice','voice'); bindSwitch('swAutoMic','autoMic'); bindSwitch('swChar','charVoice'); bindSwitch('swSfx','sfx');
+  bindSwitch('swReadQ','readQ'); bindSwitch('swReadA','readA'); bindSwitch('swVoice','voice'); bindSwitch('swAutoMic','autoMic'); bindSwitch('swAutoNext','autoNext'); bindSwitch('swChar','charVoice'); bindSwitch('swSfx','sfx');
   $('voiceNote').textContent = SR ? (voiceBlocked? 'この環境ではマイクの使用が許可されていません' : 'マイクが使える環境でだけ動きます') : 'このブラウザは音声認識に対応していません';
   fillVoiceSelect();
 }
@@ -818,7 +839,8 @@ $('setGoal').onchange=()=>{ S.settings.goal=Math.max(5,parseInt($('setGoal').val
 $('setGap').onchange=()=>{ S.settings.gap=parseInt($('setGap').value)||3; save(); };
 $('setRate').onchange=()=>{ S.settings.rate=parseFloat($('setRate').value)||1; save(); };
 $('setVoice').onchange=()=>{ S.settings.voiceName=$('setVoice').value; save(); };
-$('btnTestVoice').onclick=()=>{ unlockAudio(); speak('こんにちは。青森、秋田の県境にある、世界自然遺産の山地の名前を漢字で答えなさい。').then(()=>speak('せいかい！すごいね！',{pitch:1.35})); };
+$('setCharVoice').onchange=()=>{ S.settings.charVoiceName=$('setCharVoice').value; save(); };
+$('btnTestVoice').onclick=()=>{ unlockAudio(); speak('青森、秋田の県境にある、世界自然遺産の山地の名前を漢字で答えなさい。').then(()=>charaSay('homeBubble','バッチリ！せいかい！すごいね！','cheer',true)); };
 $('btnTestMic').onclick=()=>{ const out=$('micTestResult'); if(!SR){ out.textContent='このブラウザは音声認識に対応していません'; return; } out.textContent='きいています… 何か話してください'; startListening(f=>{ out.textContent='きこえました: 「'+f[0]+'」'; }, code=>{ out.textContent= code==='not-allowed'||code==='service-not-allowed' ? 'マイクの使用が許可されていません（この画面の置き場所では使えない場合があります）' : code==='no-speech'||code==='ended' ? 'きこえませんでした。もう一度ためしてください' : 'エラー: '+code; }); };
 let editTarget=null;
 $('btnEditLoad').onclick=()=>{ const id=parseInt($('editId').value); const it=BY_ID.get(id); if(!it){ toast('その番号はありません'); return; } editTarget=id; const e=eff(id); $('editQ').value=e.q; $('editA').value=e.a; $('editK').value=e.kana||''; $('editAlt').value=(e.alt||[]).join('、'); $('editBox').hidden=false; };
